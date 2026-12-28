@@ -4,10 +4,17 @@ import time
 import logging
 import concurrent.futures
 import xml.etree.ElementTree as ET
+import html
 
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
-from urllib.parse import urlparse, urlunparse, parse_qsl, urlencode
+from urllib.parse import (
+    urlparse,
+    urlunparse,
+    parse_qsl,
+    urlencode,
+    urljoin,
+)
 
 import httpx
 
@@ -27,7 +34,9 @@ USER_AGENT = (
     "+https://raad-ai-gkin.onrender.com)"
 )
 
-NOW = lambda: datetime.now(timezone.utc)
+
+def now_utc():
+    return datetime.now(timezone.utc)
 
 
 # =========================================================
@@ -119,6 +128,7 @@ AFGHAN_KEYWORDS = [
     "ghazni",
     "helmand",
     "farah",
+    "paktia",
     "paktea",
     "paktuya",
     "khost",
@@ -194,46 +204,14 @@ AFGHAN_KEYWORDS = [
     "کډوال",
 
     # Dari
-    "افغانستان",
-    "افغان",
     "افغان‌ها",
     "افغانستانی",
-    "کابل",
     "قندهار",
-    "هرات",
     "ننگرهار",
-    "جلال‌آباد",
-    "مزار شریف",
-    "بدخشان",
-    "تخار",
-    "کندز",
-    "بغلان",
-    "بلخ",
-    "بامیان",
-    "غزنی",
-    "هلمند",
-    "فراه",
-    "پکتیا",
-    "پکتیکا",
-    "خوست",
-    "لوگر",
     "میدان وردک",
-    "پروان",
-    "کاپیسا",
-    "پنجشیر",
-    "نورستان",
-    "لغمان",
     "کنر",
-    "زابل",
     "ارزگان",
-    "نیمروز",
     "دایکندی",
-    "غور",
-    "فاریاب",
-    "جوزجان",
-    "سمنگان",
-    "سرپل",
-    "طالبان",
     "امارت اسلامی",
     "حکومت افغانستان",
     "مقام‌های افغان",
@@ -249,7 +227,17 @@ def clean_text(value):
     if not value:
         return ""
 
-    value = re.sub(r"<[^>]+>", " ", str(value))
+    value = str(value)
+
+    value = re.sub(
+        r"(?is)<(script|style).*?>.*?</\1>",
+        " ",
+        value,
+    )
+
+    value = re.sub(r"<[^>]+>", " ", value)
+    value = html.unescape(value)
+
     value = re.sub(r"<!\[CDATA\[|\]\]>", " ", value)
     value = re.sub(r"\s+", " ", value)
 
@@ -268,12 +256,15 @@ def normalize_text(value):
         "إ": "ا",
         "ؤ": "و",
         "ئ": "ی",
+        "‌": " ",
     }
 
     for old, new in replacements.items():
         value = value.replace(old, new)
 
-    return value
+    value = re.sub(r"\s+", " ", value)
+
+    return value.strip()
 
 
 def safe_url(url):
@@ -288,10 +279,10 @@ def safe_url(url):
     try:
         parsed = urlparse(url)
 
-        if parsed.scheme not in ("http", "https"):
+        if parsed.scheme.lower() not in ("http", "https"):
             return None
 
-        if not parsed.netloc:
+        if not parsed.hostname:
             return None
 
         if parsed.username or parsed.password:
@@ -312,7 +303,11 @@ def normalize_url(url):
     try:
         parsed = urlparse(url)
 
-        host = parsed.netloc.lower().replace("www.", "")
+        host = (parsed.hostname or "").lower()
+
+        if host.startswith("www."):
+            host = host[4:]
+
         path = parsed.path.rstrip("/")
 
         ignored = {
@@ -324,6 +319,7 @@ def normalize_url(url):
             "fbclid",
             "gclid",
             "oc",
+            "ref",
         }
 
         query = [
@@ -349,18 +345,27 @@ def normalize_url(url):
 
 def is_google_news_url(url):
     try:
-        host = urlparse(url).netloc.lower()
-        return "news.google.com" in host
+        host = (urlparse(url).hostname or "").lower()
+
+        return (
+            host == "news.google.com"
+            or host.endswith(".news.google.com")
+        )
+
     except Exception:
         return False
 
+
+# =========================================================
+# DATE HELPERS
+# =========================================================
 
 def parse_date(value):
     if not value:
         return None
 
     try:
-        result = parsedate_to_datetime(value)
+        result = parsedate_to_datetime(str(value))
 
         if result.tzinfo is None:
             result = result.replace(tzinfo=timezone.utc)
@@ -381,7 +386,9 @@ def parse_date(value):
         except Exception:
             return None
 
-    if result > NOW() + timedelta(hours=24):
+    current_time = now_utc()
+
+    if result > current_time + timedelta(hours=24):
         return None
 
     if result < datetime(1990, 1, 1, tzinfo=timezone.utc):
@@ -402,11 +409,35 @@ def date_to_iso(value):
 # =========================================================
 
 def is_afghanistan_related(title, description=""):
-    text = normalize_text(f"{title} {description}")
+    title_text = normalize_text(title)
+    description_text = normalize_text(description)
 
+    # سرلیک ته لومړیتوب ورکول کېږي.
     for keyword in AFGHAN_KEYWORDS:
-        if normalize_text(keyword) in text:
-            return True
+        normalized_keyword = normalize_text(keyword)
+
+        if not normalized_keyword:
+            continue
+
+        if re.fullmatch(r"[a-z0-9\s-]+", normalized_keyword):
+            pattern = (
+                r"(?<![a-z0-9])"
+                + re.escape(normalized_keyword)
+                + r"(?![a-z0-9])"
+            )
+
+            if re.search(pattern, title_text):
+                return True
+
+            if re.search(pattern, description_text):
+                return True
+
+        else:
+            if normalized_keyword in title_text:
+                return True
+
+            if normalized_keyword in description_text:
+                return True
 
     return False
 
@@ -414,9 +445,9 @@ def is_afghanistan_related(title, description=""):
 def classify_priority(article):
     """
     Priority:
-    1 = actual Afghanistan-related news
-    2 = other news from Afghan publishers
-    3 = international news
+    1 = Afghanistan-related news
+    2 = Other news from Afghan publishers
+    3 = International news
     """
 
     related = is_afghanistan_related(
@@ -449,15 +480,17 @@ def xml_child_text(element, names):
     for child in list(element):
         tag = child.tag.split("}")[-1].lower()
 
-        if tag in names:
-            if tag == "link":
-                href = child.attrib.get("href")
+        if tag not in names:
+            continue
 
-                if href:
-                    return href
+        if tag == "link":
+            href = child.attrib.get("href")
 
-            if child.text:
-                return child.text.strip()
+            if href:
+                return href
+
+        if child.text:
+            return child.text.strip()
 
     return ""
 
@@ -468,7 +501,8 @@ def parse_feed(xml_content, source, feed_url, feed_type):
     try:
         root = ET.fromstring(xml_content)
 
-    except ET.ParseError:
+    except (ET.ParseError, ValueError):
+        logger.warning("Invalid XML feed: %s", feed_url)
         return articles
 
     items = []
@@ -480,10 +514,7 @@ def parse_feed(xml_content, source, feed_url, feed_type):
             items.append(element)
 
     for item in items:
-        title = xml_child_text(
-            item,
-            {"title"},
-        )
+        title = xml_child_text(item, {"title"})
 
         description = xml_child_text(
             item,
@@ -495,16 +526,15 @@ def parse_feed(xml_content, source, feed_url, feed_type):
             },
         )
 
-        link = xml_child_text(
-            item,
-            {"link"},
-        )
+        link = xml_child_text(item, {"link"})
 
         if not link:
             for child in list(item):
                 if child.tag.split("}")[-1].lower() == "link":
-                    if child.attrib.get("href"):
-                        link = child.attrib["href"]
+                    href = child.attrib.get("href")
+
+                    if href:
+                        link = href
                         break
 
         published_raw = xml_child_text(
@@ -521,7 +551,8 @@ def parse_feed(xml_content, source, feed_url, feed_type):
 
         title = clean_text(title)
         description = clean_text(description)
-        link = safe_url(link)
+
+        link = safe_url(urljoin(feed_url, link))
 
         if not title or not link:
             continue
@@ -537,7 +568,7 @@ def parse_feed(xml_content, source, feed_url, feed_type):
             "description": description[:2500],
             "url": link,
             "published_at": date_to_iso(published),
-            "collected_at": NOW().isoformat(),
+            "collected_at": now_utc().isoformat(),
             "feed_type": feed_type,
             "is_aggregator_link": google_link,
             "link_resolution": (
@@ -546,7 +577,6 @@ def parse_feed(xml_content, source, feed_url, feed_type):
         }
 
         classify_priority(article)
-
         articles.append(article)
 
     return articles
@@ -565,19 +595,38 @@ def fetch_feed(url):
         ),
     }
 
+    content = bytearray()
+
     with httpx.Client(
         timeout=REQUEST_TIMEOUT,
         follow_redirects=True,
         headers=headers,
     ) as client:
 
-        response = client.get(url)
-        response.raise_for_status()
+        with client.stream("GET", url) as response:
+            response.raise_for_status()
 
-        if len(response.content) > MAX_RESPONSE_BYTES:
-            raise ValueError("Feed response exceeds size limit")
+            content_length = response.headers.get("content-length")
 
-        return response.content
+            if content_length:
+                try:
+                    if int(content_length) > MAX_RESPONSE_BYTES:
+                        raise ValueError(
+                            "Feed response exceeds size limit"
+                        )
+                except ValueError as error:
+                    if "size limit" in str(error):
+                        raise
+
+            for chunk in response.iter_bytes():
+                content.extend(chunk)
+
+                if len(content) > MAX_RESPONSE_BYTES:
+                    raise ValueError(
+                        "Feed response exceeds size limit"
+                    )
+
+    return bytes(content)
 
 
 # =========================================================
@@ -622,22 +671,24 @@ def collect_one_source(source, limit_per_source):
                 last_error = "Feed returned no valid articles"
                 continue
 
+            # تازه خبرونه لومړی؛ بې‌نېټې خبرونه وروسته.
             articles.sort(
                 key=lambda item: (
                     item.get("published_at") is None,
                     item.get("published_at") or "",
-                ),
-                reverse=True,
+                )
             )
+
+            selected = articles[:limit_per_source]
 
             report.update({
                 "status": "success",
-                "count": min(len(articles), limit_per_source),
+                "count": len(selected),
                 "error": None,
                 "feed_used": feed_type,
             })
 
-            return articles[:limit_per_source], report
+            return selected, report
 
         except Exception as error:
             last_error = str(error)[:300]
@@ -648,7 +699,6 @@ def collect_one_source(source, limit_per_source):
                 last_error,
             )
 
-            # Small pause before trying the next feed.
             time.sleep(0.15)
 
     report["error"] = last_error or "No feed available"
@@ -688,8 +738,7 @@ def resolve_google_link(article):
                 article["link_resolution"] = "direct"
                 return article
 
-            # Try canonical URL or Open Graph URL.
-            html = response.text[:1_000_000]
+            html_content = response.text[:1_000_000]
 
             patterns = [
                 r'<link[^>]+rel=["\']canonical["\'][^>]+href=["\']([^"\']+)',
@@ -700,18 +749,22 @@ def resolve_google_link(article):
             for pattern in patterns:
                 match = re.search(
                     pattern,
-                    html,
+                    html_content,
                     flags=re.IGNORECASE,
                 )
 
-                if match:
-                    candidate = safe_url(match.group(1))
+                if not match:
+                    continue
 
-                    if candidate and not is_google_news_url(candidate):
-                        article["url"] = candidate
-                        article["is_aggregator_link"] = False
-                        article["link_resolution"] = "direct"
-                        return article
+                candidate = safe_url(
+                    urljoin(url, html.unescape(match.group(1)))
+                )
+
+                if candidate and not is_google_news_url(candidate):
+                    article["url"] = candidate
+                    article["is_aggregator_link"] = False
+                    article["link_resolution"] = "direct"
+                    return article
 
     except Exception as error:
         logger.debug(
@@ -719,7 +772,7 @@ def resolve_google_link(article):
             str(error)[:200],
         )
 
-    # Never invent a direct URL.
+    # اصلي لینک نه وي موندل شوی، Google News لینک ساتل کېږي.
     article["is_aggregator_link"] = True
     article["link_resolution"] = "unresolved"
 
@@ -748,6 +801,7 @@ def resolve_google_links(articles):
         for future in concurrent.futures.as_completed(futures):
             try:
                 future.result()
+
             except Exception as error:
                 logger.warning(
                     "Link resolution task failed: %s",
@@ -772,8 +826,8 @@ def title_key(title):
 
 def deduplicate_articles(articles):
     """
-    Remove exact duplicate URLs.
-    Preserve separate publishers' reports even when titles match.
+    Remove duplicate URLs.
+    Keep separate publishers' reports when URLs differ.
     """
 
     unique = []
@@ -801,11 +855,7 @@ def deduplicate_articles(articles):
 def article_sort_key(article):
     published = parse_date(article.get("published_at"))
 
-    timestamp = (
-        published.timestamp()
-        if published
-        else 0
-    )
+    timestamp = published.timestamp() if published else 0
 
     return (
         article.get("priority_rank", 3),
@@ -829,9 +879,14 @@ def sort_articles(articles):
 # =========================================================
 
 def collect_news(limit_per_source=20):
+    try:
+        limit_per_source = int(limit_per_source)
+    except (TypeError, ValueError):
+        limit_per_source = 20
+
     limit_per_source = max(
         1,
-        min(int(limit_per_source), 100),
+        min(limit_per_source, 100),
     )
 
     sources = get_active_sources()
@@ -845,7 +900,7 @@ def collect_news(limit_per_source=20):
             "sources_checked": 0,
             "articles": [],
             "sources": [],
-            "collected_at": NOW().isoformat(),
+            "collected_at": now_utc().isoformat(),
         }
 
     with concurrent.futures.ThreadPoolExecutor(
@@ -871,22 +926,27 @@ def collect_news(limit_per_source=20):
                 source_reports.append(report)
 
             except Exception as error:
+                logger.exception(
+                    "Unexpected source collection error: %s",
+                    source.get("id", "unknown"),
+                )
+
                 source_reports.append({
-                    "source": source["name"],
+                    "source": source.get("name", "Unknown"),
                     "status": "failed",
                     "count": 0,
                     "error": str(error)[:300],
                     "feed_used": None,
                 })
 
-    # Resolve Google News URLs without fabricating URLs.
+    # Resolve Google News links where possible.
     all_articles = resolve_google_links(all_articles)
 
-    # Reclassify after collection and remove duplicate URLs.
+    # Remove duplicate URLs and sort by relevance/date.
     all_articles = deduplicate_articles(all_articles)
     all_articles = sort_articles(all_articles)
 
-    # Stable source report order.
+    # Keep source reports in registry order.
     source_order = {
         source["name"]: index
         for index, source in enumerate(sources)
@@ -904,5 +964,5 @@ def collect_news(limit_per_source=20):
         "sources_checked": len(sources),
         "articles": all_articles,
         "sources": source_reports,
-        "collected_at": NOW().isoformat(),
+        "collected_at": now_utc().isoformat(),
     }
