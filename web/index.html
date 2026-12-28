@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ps" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d18">
+<meta name="theme-color" content="#101010">
 <meta name="description" content="RAAD AI - ستا شخصي هوښیار مرستیال">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,1605 +13,280 @@
 <link rel="icon" href="/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <title>RAAD AI</title>
-
 <style>
-:root{
-  color-scheme:dark;
-  --bg:#080d18;
-  --panel:#111927;
-  --panel2:#172235;
-  --glass:rgba(255,255,255,.055);
-  --border:rgba(255,255,255,.11);
-  --blue:#60cdff;
-  --purple:#a58bff;
-  --green:#54d99b;
-  --text:#f3f7ff;
-  --muted:#91a0b8;
-  --safe:env(safe-area-inset-bottom,0px);
-  --shadow:0 18px 55px rgba(0,0,0,.32);
-}
+:root{color-scheme:dark;--bg:#101010;--surface:#212121;--surface2:#2b2b2b;--surface3:#353535;--line:#ffffff18;--text:#f5f5f5;--muted:#a5a5a5;--blue:#4388f5;--green:#58c99a;--danger:#f06c6c;--safe:env(safe-area-inset-bottom,0px);--top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-
-html,body,#app,.sidebar,.top,.composer-wrap,.welcome,.note{
-  -webkit-user-select:none;
-  user-select:none;
-}
-
-/* یوازې د پیغام متن د انتخاب وړ دی */
-.msg-content,
-.msg-content *{
-  -webkit-user-select:text!important;
-  user-select:text!important;
-  -webkit-touch-callout:default;
-  touch-action:pan-y;
-}
-
-input,textarea{
-  -webkit-user-select:text;
-  user-select:text;
-}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"Segoe UI",Arial,sans-serif}
+body{overscroll-behavior:none}
 button,input,textarea{font:inherit}
-button{cursor:pointer}
+button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #72a9ff;outline-offset:2px}
 .hidden{display:none!important}
-
-html,body{
-  margin:0;width:100%;height:100%;overflow:hidden;
-  color:var(--text);
-  font-family:"Segoe UI",Arial,sans-serif;
-  background:
-    radial-gradient(ellipse at 12% 8%,rgba(32,105,160,.19),transparent 42%),
-    radial-gradient(ellipse at 90% 88%,rgba(105,67,170,.15),transparent 42%),
-    var(--bg);
+button:disabled{opacity:.45;cursor:not-allowed}
+::selection{background:#4388f577;color:#fff}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#7776;border-radius:20px}
+#app{height:100dvh;height:100svh;display:flex;overflow:hidden;background:var(--bg)}
+/* navigation drawer */
+.sidebar{width:300px;flex:0 0 300px;background:#202020;display:flex;flex-direction:column;padding:calc(14px + var(--top)) 12px calc(12px + var(--safe));border-left:1px solid var(--line);z-index:40;min-height:0}
+.side-head{display:flex;align-items:center;justify-content:space-between;padding:3px 8px 18px}
+.brand{font-size:25px;font-weight:750;letter-spacing:-.7px;direction:ltr}.brand span{color:#8eb8ff}
+.icon-btn{width:44px;height:44px;border:0;border-radius:50%;background:transparent;display:inline-flex;align-items:center;justify-content:center;font-size:22px;color:#e6e6e6}
+.icon-btn:hover,.nav-row:hover,.chat-row:hover{background:#ffffff12}
+.search-circle{background:#303030;border:1px solid #ffffff12}
+.nav-list{display:flex;flex-direction:column;gap:3px;padding:0 2px}
+.nav-row{height:49px;border:0;border-radius:11px;background:transparent;display:flex;align-items:center;gap:15px;padding:0 13px;text-align:right;font-size:15px}
+.nav-ico{width:25px;text-align:center;font-size:21px;flex:0 0 25px}
+.side-label{color:#c4c4c4;font-size:13px;padding:22px 12px 8px}
+.pinned-area,.chat-list{overflow:auto;min-height:0}
+.chat-list{flex:1;display:flex;flex-direction:column;gap:3px}
+.chat-row{display:flex;align-items:center;gap:5px;min-height:49px;border-radius:10px;padding:3px 8px;background:transparent;border:0;text-align:right}
+.chat-row.active{background:#ffffff20}
+.chat-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.chat-more{width:34px;height:34px;border:0;background:transparent;border-radius:8px;font-size:20px;color:#aaa}
+.side-bottom{padding:10px 5px 0;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.avatar{width:38px;height:38px;border-radius:50%;background:#8754ad;display:grid;place-items:center;font-weight:700}
+.profile-meta{min-width:0;flex:1}.profile-name{font-size:14px;font-weight:650}.profile-email{font-size:11px;color:var(--muted);direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis}
+.main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}
+.topbar{height:64px;flex:0 0 64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;z-index:5}
+.top-left,.top-right{display:flex;align-items:center;gap:10px}
+.menu-btn{background:#292929;border:1px solid #ffffff16}
+.top-title{font-size:16px;font-weight:650}
+.top-actions{display:flex;gap:4px}
+.chat-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 18px 24px;scroll-behavior:smooth}
+.welcome{max-width:760px;margin:12vh auto 0;text-align:center}
+.welcome h1{font-size:clamp(27px,4vw,39px);margin:0 0 13px;font-weight:650;letter-spacing:-.8px}
+.welcome p{color:var(--muted);font-size:16px}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:720px;margin:36px auto}
+.suggestion{border:1px solid var(--line);background:#191919;border-radius:15px;padding:15px;text-align:right;min-height:74px}
+.suggestion b{display:block;font-size:14px;margin-bottom:5px}.suggestion span{color:var(--muted);font-size:12px}
+.messages{width:100%;max-width:850px;margin:0 auto;display:flex;flex-direction:column;gap:26px;padding-bottom:25px}
+.msg-wrap{width:100%;display:flex;flex-direction:column;align-items:stretch}
+.msg{max-width:100%;line-height:1.9;font-size:16px;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.user{align-self:flex-start;max-width:min(78%,650px);background:#303030;border-radius:22px;padding:12px 17px;margin:0 0 0 auto}
+.msg.ai{align-self:stretch;padding:0 2px}
+.msg-content{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:pan-y}
+.msg-content a{color:#82b7ff;text-decoration:underline;overflow-wrap:anywhere}
+.msg-toolbar{display:flex;align-items:center;gap:5px;margin-top:13px;direction:ltr;justify-content:flex-start;flex-wrap:wrap}
+.tool-btn{min-width:39px;height:39px;border:0;border-radius:9px;background:transparent;color:#aaa;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 9px;font-size:19px}
+.tool-btn:hover{background:#ffffff12;color:#fff}
+.tool-btn .tool-label{font-size:12px}
+.tool-btn.active{color:#82b7ff}
+.typing{display:inline-block;width:7px;height:17px;background:#aaa;border-radius:5px;vertical-align:middle;animation:pulse .8s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.source-note{font-size:12px;color:var(--muted);margin-top:8px}
+.composer-area{flex:0 0 auto;padding:12px 18px calc(12px + var(--safe));background:linear-gradient(transparent,var(--bg) 24%)}
+.composer{max-width:850px;margin:auto;border:1px solid #ffffff20;border-radius:28px;background:#303030;min-height:62px;display:flex;align-items:flex-end;gap:8px;padding:8px 10px;box-shadow:0 5px 25px #0005}
+.composer:focus-within{border-color:#ffffff38}
+.composer-tools{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.attach-btn,.voice-btn,.send-btn{width:43px;height:43px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;font-size:25px;color:#eee}
+.attach-btn{font-size:30px;font-weight:300}
+.voice-btn{font-size:23px}
+.send-btn{background:var(--blue);font-size:22px;font-weight:700;color:white}
+#input{flex:1;min-width:0;max-height:190px;min-height:42px;resize:none;border:0;outline:0;background:transparent;color:#fff;font-size:16px;line-height:1.7;padding:8px 6px;direction:rtl;overflow-y:auto}
+#input::placeholder{color:#aaa}
+.composer-hint{text-align:center;color:#777;font-size:11px;margin-top:8px}
+.file-chip{max-width:850px;margin:0 auto 7px;display:flex;gap:8px;align-items:center;color:#b9d5ff;font-size:12px}
+.file-chip button{background:transparent;border:0;color:#f99}
+.overlay{position:fixed;inset:0;background:#0008;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.drawer-menu{position:absolute;top:calc(70px + var(--top));right:12px;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 95px);overflow:auto;background:#303030;border:1px solid #ffffff15;border-radius:25px;padding:12px;box-shadow:0 18px 60px #0009}
+.menu-item{height:54px;width:100%;border:0;border-radius:11px;background:transparent;display:flex;align-items:center;gap:17px;padding:0 12px;text-align:right;font-size:15px}
+.menu-item:hover{background:#ffffff12}.menu-item .nav-ico{font-size:22px}.menu-item.danger{color:#ff7777}
+.menu-sep{height:1px;background:var(--line);margin:7px 5px}
+.modal-card{width:min(520px,100%);max-height:85dvh;overflow:auto;background:#252525;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 20px 70px #000b}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-head h2{font-size:19px;margin:0}
+.close-btn{width:36px;height:36px;border:0;border-radius:50%;background:#ffffff12;font-size:22px}
+.modal-input,.modal-textarea{width:100%;border:1px solid #ffffff25;border-radius:12px;background:#171717;color:#fff;padding:13px;outline:0}
+.modal-textarea{min-height:100px;resize:vertical}
+.primary-btn{width:100%;background:var(--blue);color:white;border:0;border-radius:12px;padding:13px;font-weight:650;margin-top:12px}
+.muted{color:var(--muted);font-size:13px;line-height:1.7}
+.auth-page{height:100dvh;display:grid;place-items:center;padding:20px;background:#101010}
+.auth-card{width:min(420px,100%);padding:28px;border-radius:23px;background:#222;border:1px solid var(--line)}
+.auth-brand{text-align:center;font-size:32px;font-weight:800;direction:ltr;margin-bottom:8px}.auth-brand span{color:#8eb8ff}
+.auth-card h2{font-size:20px;margin:20px 0}
+.auth-card label{display:block;font-size:13px;color:#bbb;margin:13px 0 7px}
+.auth-card input{width:100%;padding:13px;border-radius:11px;border:1px solid #ffffff22;background:#151515;color:#fff;direction:ltr}
+.auth-card button{width:100%;padding:13px;border:0;border-radius:11px;background:var(--blue);color:white;margin-top:18px}
+.auth-switch{background:transparent!important;color:#9cc5ff!important;margin-top:8px!important}
+.error{color:#ff9999;font-size:13px;line-height:1.7;margin-top:10px}
+.search-results{max-height:50vh;overflow:auto}
+.result-item{padding:12px;border-bottom:1px solid var(--line);cursor:pointer}
+.result-item:hover{background:#ffffff10}
+@media(max-width:760px){
+ .sidebar{position:fixed;top:0;bottom:0;right:0;width:min(320px,88vw);height:100dvh;transform:translateX(105%);transition:transform .23s ease;box-shadow:-20px 0 60px #0008;padding-top:calc(12px + var(--top));padding-bottom:calc(12px + var(--safe))}
+ .sidebar.open{transform:translateX(0)}
+ .topbar{height:58px;flex-basis:58px;padding:0 12px}
+ .top-title{font-size:15px}
+ .chat-scroll{padding:12px 15px 16px}
+ .welcome{margin:12vh auto 0}
+ .welcome h1{font-size:28px}
+ .suggestions{grid-template-columns:1fr 1fr;margin:25px auto}
+ .suggestion{padding:12px;min-height:70px}
+ .messages{gap:22px}
+ .msg{font-size:15px}
+ .msg.user{max-width:88%;border-radius:19px;padding:10px 14px}
+ .msg-toolbar{gap:1px;margin-top:10px}
+ .tool-btn{width:39px;height:39px;min-width:39px;padding:0;font-size:19px}
+ .tool-btn .tool-label{display:none}
+ .composer-area{padding:8px 10px calc(8px + var(--safe))}
+ .composer{min-height:58px;padding:6px 8px;gap:5px;border-radius:28px}
+ #input{font-size:16px;min-height:40px;max-height:150px;padding:7px 5px}
+ .attach-btn,.voice-btn,.send-btn{width:40px;height:40px}
+ .composer-hint{display:none}
 }
-button:focus-visible,input:focus-visible,textarea:focus-visible{
-  outline:2px solid var(--blue);outline-offset:3px;
-}
-::selection{background:#339fe866;color:white}
-::-webkit-scrollbar{width:7px;height:7px}
-::-webkit-scrollbar-thumb{background:#ffffff25;border-radius:20px}
-::-webkit-scrollbar-track{background:transparent}
-
-/* SPLASH SCREEN */
-.splash-screen{
-  position:fixed;inset:0;z-index:9999;
-  display:flex;align-items:center;justify-content:center;
-  overflow:hidden;
-  background:
-    radial-gradient(ellipse at 50% 38%,rgba(42,132,205,.19),transparent 42%),
-    radial-gradient(ellipse at 80% 85%,rgba(132,91,210,.13),transparent 38%),
-    #080d18;
-  opacity:1;visibility:visible;
-  transition:opacity .55s ease,visibility .55s ease;
-}
-.splash-screen.hide{
-  opacity:0;visibility:hidden;pointer-events:none;
-}
-.splash-glow{
-  position:absolute;width:270px;height:270px;
-  border-radius:50%;background:#3caeff12;
-  filter:blur(65px);
-  animation:splashGlow 3s ease-in-out infinite alternate;
-}
-.splash-content{
-  position:relative;z-index:2;
-  width:min(340px,85vw);
-  display:flex;flex-direction:column;
-  align-items:center;text-align:center;
-  animation:splashAppear .8s ease both;
-}
-.splash-logo{
-  width:112px;height:112px;object-fit:contain;
-  border-radius:27px;
-  filter:drop-shadow(0 0 28px rgba(65,165,255,.18));
-  animation:logoFloat 3s ease-in-out infinite;
-}
-.splash-brand{
-  margin-top:27px;font-size:34px;font-weight:850;
-  letter-spacing:2px;direction:ltr;
-}
-.splash-brand span{
-  background:linear-gradient(100deg,#63d8ff,#9a9cff);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
-.splash-tagline{margin-top:9px;color:#9bacc5;font-size:14px}
-.splash-loader{
-  width:190px;height:3px;margin-top:40px;
-  overflow:hidden;border-radius:10px;background:#ffffff13;
-}
-.splash-loader::after{
-  content:"";display:block;width:42%;height:100%;
-  border-radius:10px;
-  background:linear-gradient(90deg,#60cdff,#a58bff);
-  box-shadow:0 0 13px #60cdff99;
-  animation:loadingMove 1.35s ease-in-out infinite;
-}
-.splash-status{margin-top:13px;color:#70839f;font-size:11px}
-.splash-footer{
-  position:absolute;bottom:calc(28px + var(--safe));
-  color:#60718b;font-size:10px;letter-spacing:1.8px;direction:ltr;
-}
-@keyframes splashAppear{
-  from{opacity:0;transform:translateY(14px) scale(.97)}
-  to{opacity:1;transform:translateY(0) scale(1)}
-}
-@keyframes logoFloat{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-6px)}
-}
-@keyframes splashGlow{
-  from{transform:scale(.85);opacity:.5}
-  to{transform:scale(1.2);opacity:1}
-}
-@keyframes loadingMove{
-  0%{transform:translateX(220%)}
-  100%{transform:translateX(-250%)}
-}
-
-/* AUTH */
-.auth-page{
-  width:100%;height:100dvh;
-  display:flex;align-items:center;justify-content:center;
-  padding:22px;overflow-y:auto;
-}
-.auth-card{
-  width:100%;max-width:430px;padding:34px;
-  border:1px solid var(--border);border-radius:26px;
-  background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035));
-  backdrop-filter:blur(35px);
-  -webkit-backdrop-filter:blur(35px);
-  box-shadow:var(--shadow),inset 0 1px 0 #ffffff12;
-  animation:appear .4s ease;
-}
-.auth-logo{text-align:center;font-size:38px;font-weight:800;letter-spacing:1px}
-.auth-logo span,.logo span{color:var(--blue)}
-.auth-sub{text-align:center;color:var(--muted);margin:9px 0 30px;font-size:14px}
-.auth-title{font-size:22px;margin:0 0 23px}
-.field{margin-bottom:18px}
-.field label{display:block;color:#b9c8dc;font-size:13px;margin-bottom:9px}
-.field input{
-  width:100%;padding:15px;border-radius:13px;
-  border:1px solid var(--border);background:rgba(0,0,0,.20);
-  color:white;outline:none;font-size:15px;direction:ltr;text-align:left;
-  transition:.2s;
-}
-.field input:focus{
-  border-color:var(--blue);background:rgba(70,160,220,.08);
-  box-shadow:0 0 0 3px #60cdff13;
-}
-.primary{
-  width:100%;padding:15px;border:1px solid #ffffff20;
-  border-radius:13px;
-  background:linear-gradient(120deg,#62d5ff,#799fff 65%,#a38bff);
-  color:#071321;font-size:15px;font-weight:750;
-  box-shadow:0 7px 25px #389ee52b;transition:.2s;
-}
-.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
-.primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.switch{margin-top:22px;text-align:center;color:var(--muted);font-size:14px}
-.switch button{border:0;background:none;color:var(--blue);font-size:14px;font-weight:700}
-.error{color:#ff9999;font-size:13px;line-height:1.8;margin-top:12px;text-align:center}
-
-/* APP */
-.app{
-  display:flex;width:100%;height:100dvh;height:100svh;
-  overflow:hidden;padding-top:env(safe-area-inset-top,0px);
-}
-
-/* SIDEBAR */
-.sidebar{
-  width:285px;flex-shrink:0;padding:19px 15px;
-  display:flex;flex-direction:column;gap:13px;
-  background:rgba(13,21,35,.86);
-  border-left:1px solid var(--border);
-  backdrop-filter:blur(35px);-webkit-backdrop-filter:blur(35px);
-  z-index:20;
-}
-.logo{font-size:23px;font-weight:800;letter-spacing:.4px}
-.sidebar>.logo{padding:5px 7px 12px}
-.new,.memory-btn,.install-btn{
-  width:100%;padding:13px 14px;border-radius:13px;
-  color:#eaf6ff;background:linear-gradient(120deg,#319be82b,#9b80ff1c);
-  border:1px solid #64caff35;text-align:right;font-size:14px;transition:.2s;
-}
-.new:hover,.memory-btn:hover,.install-btn:hover{
-  background:#60cdff20;border-color:#60cdff70;
-}
-.new{font-weight:700}
-.memory-btn{background:var(--glass)}
-.install-btn{color:#aee7ff;background:#60cdff12}
-.history-title{color:var(--muted);font-size:12px;padding:10px 6px 2px}
-.history{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px}
-.chat-item{
-  display:flex;align-items:center;gap:5px;padding:5px;
-  border-radius:12px;background:transparent;border:1px solid transparent;transition:.2s;
-}
-.chat-item.active,.chat-item:hover{background:#60cdff13;border-color:#60cdff24}
-.chat-name{
-  flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
-  color:#d8e5f5;font-size:13px;cursor:pointer;background:none;border:0;
-  text-align:right;padding:8px 6px;
-}
-.chat-actions{display:flex;gap:3px}
-.action{
-  width:29px;height:29px;border:0;border-radius:8px;
-  background:#ffffff0b;color:#9eafc7;font-size:15px;
-}
-.action:hover{background:#ffffff20;color:white}
-.action.delete:hover{background:#ff454530;color:#ff8585}
-.sidebar-bottom{margin-top:auto;display:flex;flex-direction:column;gap:10px}
-.profile{
-  padding:13px;border-radius:13px;background:var(--glass);
-  border:1px solid var(--border);overflow:hidden;
-}
-.profile-name{font-weight:700;font-size:14px}
-.profile-email{
-  font-size:11px;color:var(--muted);margin-top:6px;
-  direction:ltr;text-align:right;overflow-wrap:anywhere;
-}
-.logout{
-  padding:11px;border-radius:12px;border:1px solid #ff777738;
-  background:#ff454510;color:#ffaaaa;transition:.2s;
-}
-.logout:hover{background:#ff454525}
-
-/* MAIN */
-.main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
-.top{
-  min-height:66px;padding:0 24px;
-  display:flex;align-items:center;gap:15px;
-  background:rgba(255,255,255,.035);
-  border-bottom:1px solid var(--border);
-  backdrop-filter:blur(25px);flex-shrink:0;
-}
-.menu{
-  display:none;background:var(--glass);border:1px solid var(--border);
-  border-radius:10px;width:39px;height:39px;color:white;font-size:21px;
-}
-.status{margin-right:auto;color:var(--green);font-size:12px;display:flex;align-items:center;gap:7px}
-
-/* CHAT */
-.content{
-  flex:1;min-height:0;overflow-y:auto;padding:30px 18px;
-  display:flex;flex-direction:column;align-items:center;
-  overscroll-behavior:contain;scroll-behavior:smooth;
-}
-.welcome{text-align:center;margin:auto 0;padding:20px;animation:appear .5s ease}
-.welcome h1{
-  font-size:36px;font-weight:800;
-  background:linear-gradient(90deg,#ffffff,#67d5ff,#b49aff);
-  -webkit-background-clip:text;background-clip:text;color:transparent;margin:0 0 13px;
-}
-.welcome p{color:var(--muted);font-size:15px}
-.messages{
-  width:100%;max-width:850px;display:flex;
-  flex-direction:column;gap:19px;padding-bottom:20px;
-}
-
-/* MESSAGE */
-.msg{
-  position:relative;max-width:86%;
-  padding:15px 18px 12px;
-  line-height:1.95;font-size:15px;
-  white-space:pre-wrap;overflow-wrap:anywhere;
-  border:1px solid var(--border);
-  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-  border-radius:19px;animation:messageIn .22s ease;
-  touch-action:pan-y;
-}
-.msg.active-selection{
-  border-color:#60cdff85;
-  box-shadow:0 0 0 2px #60cdff16,0 8px 25px #0002;
-}
-.user{
-  align-self:flex-start;background:linear-gradient(135deg,#258bd733,#2572bb22);
-  border-color:#60cdff35;border-bottom-left-radius:6px;
-}
-.ai{
-  align-self:flex-end;background:rgba(255,255,255,.065);
-  border-bottom-right-radius:6px;
-}
-.msg-content{
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  min-width:0;
-  -webkit-user-select:text!important;
-  user-select:text!important;
-  -webkit-touch-callout:default;
-  cursor:text;
-}
-
-/* MESSAGE TOOLBAR - COPY + SPEAKER */
-.msg-toolbar{
-  display:flex;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-top:12px;
-  padding-top:10px;
-  border-top:1px solid rgba(255,255,255,.09);
-  -webkit-user-select:none;
-  user-select:none;
-}
-.msg-tool{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  min-height:34px;
-  padding:7px 12px;
-  border:1px solid #60cdff38;
-  border-radius:9px;
-  background:rgba(31,54,78,.72);
-  color:#aee7ff;
-  font-size:12px;
-  font-weight:700;
-  transition:background .2s,border-color .2s,transform .15s;
-  -webkit-user-select:none;
-  user-select:none;
-  touch-action:manipulation;
-}
-.msg-tool:hover{
-  background:#60cdff20;
-  border-color:#60cdff75;
-}
-.msg-tool:active{transform:scale(.96)}
-.msg-tool.copied{
-  color:#8af0bd;
-  border-color:#54d99b77;
-  background:#1a604733;
-}
-.msg-tool.speaking{
-  color:#ffcf8a;
-  border-color:#ffbf5b77;
-  background:#76501f44;
-}
-
-/* LINKS */
-.source-link{
-  display:inline-flex;align-items:center;gap:5px;color:#54d99b;
-  text-decoration:none;font-weight:700;
-  border-bottom:1px solid rgba(84,217,155,.35);
-  padding:1px 4px;border-radius:5px;transition:.2s;
-  overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent;
-}
-.source-link:hover{
-  color:#8af0bd;background:rgba(84,217,155,.10);
-  border-bottom-color:#54d99b;
-}
-.source-link:active{background:rgba(84,217,155,.17)}
-.source-link-icon{font-size:11px;opacity:.85}
-.source-link:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-.empty-history{text-align:center;color:#71849d;font-size:13px;padding:15px}
-.typing-cursor{
-  display:inline-block;width:7px;height:17px;margin-right:3px;vertical-align:middle;
-  background:var(--blue);border-radius:2px;animation:blink .8s infinite;
-}
-
-/* COMPOSER */
-.composer-wrap{
-  flex-shrink:0;padding:14px 20px calc(12px + var(--safe));
-  background:linear-gradient(transparent,rgba(8,13,24,.55));
-}
-.composer{
-  max-width:850px;margin:auto;display:flex;align-items:flex-end;gap:10px;
-  padding:10px 12px;border-radius:14px;
-  background:rgba(31,44,64,.76);border:1px solid rgba(151,199,255,.22);
-  box-shadow:0 9px 35px #0005,inset 0 1px 0 #ffffff12;
-  backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);
-  transition:border-radius .18s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease;
-}
-.composer:focus-within{
-  border-radius:7px;border-color:#60cdff85;background:rgba(35,51,73,.91);
-  box-shadow:0 0 0 3px #60cdff13,0 10px 35px #0005,inset 0 1px 0 #ffffff16;
-}
-#input{
-  flex:1;width:100%;min-width:0;min-height:36px;max-height:220px;
-  resize:none;overflow-y:hidden;overflow-x:hidden;white-space:pre-wrap;
-  overflow-wrap:anywhere;word-break:break-word;border:0;outline:0;
-  background:transparent;color:white;font-size:16px;line-height:1.8;
-  padding:5px 8px;direction:rtl;
-}
-#input::placeholder{color:#899ab2}
-.send{
-  width:44px;height:44px;border:0;border-radius:10px;color:#071321;
-  background:linear-gradient(135deg,#64e2ff,#8e9cff);font-size:23px;
-  font-weight:800;flex-shrink:0;box-shadow:0 4px 15px #319be833;transition:.2s;
-}
-.send:hover{filter:brightness(1.12);transform:translateY(-2px)}
-.send:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.note{text-align:center;color:#71849d;font-size:11px;margin-top:10px}
-
-/* MEMORY */
-.modal{
-  position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.68);
-  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
-  display:flex;align-items:center;justify-content:center;padding:18px;
-}
-.modal-card{
-  width:100%;max-width:510px;max-height:85dvh;overflow-y:auto;padding:23px;
-  border-radius:23px;background:rgba(19,29,47,.97);
-  border:1px solid #ffffff25;box-shadow:0 25px 90px #000b;animation:appear .25s ease;
-}
-.modal-head{display:flex;align-items:center;justify-content:space-between}
-.modal-head h2{font-size:19px}
-.close{
-  width:36px;height:36px;border:1px solid var(--border);
-  border-radius:11px;background:#ffffff12;color:white;font-size:21px;
-}
-.memory-input{
-  width:100%;min-height:100px;max-height:220px;resize:vertical;overflow-y:auto;
-  padding:13px;border-radius:13px;border:1px solid var(--border);
-  background:#ffffff09;color:white;outline:none;font-size:14px;
-}
-.memory-input:focus{border-color:var(--blue)}
-.memory-list{display:flex;flex-direction:column;gap:10px;margin-top:18px}
-.memory-item{
-  display:flex;align-items:center;gap:10px;padding:12px;
-  border-radius:12px;background:#ffffff09;border:1px solid #ffffff13;
-}
-.memory-text{flex:1;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
-.memory-delete{border:0;border-radius:8px;padding:8px 11px;background:#ff454522;color:#ffaaaa}
-
-/* ANIMATION */
-@keyframes blink{50%{opacity:0}}
-@keyframes appear{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-@keyframes messageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-
-/* MOBILE */
-@media(max-width:700px){
-  .sidebar{
-    position:fixed;z-index:30;top:calc(61px + env(safe-area-inset-top,0px));
-    bottom:0;right:0;height:auto;max-height:calc(100dvh - 61px);
-    transform:translateX(105%);transition:transform .25s ease;
-    width:min(310px,86vw);padding-bottom:calc(18px + var(--safe));
-    box-shadow:-15px 0 45px #0005;
-  }
-  .sidebar.open{transform:translateX(0)}
-  .menu{display:block;flex-shrink:0}
-  .top{min-height:61px;padding:0 13px}
-  .top .logo{font-size:21px}
-  .welcome h1{font-size:28px}
-  .welcome p{font-size:14px}
-  .msg{max-width:94%;font-size:14px;padding:13px 13px 11px}
-  .msg-content{line-height:1.9}
-  .msg-toolbar{gap:7px;margin-top:10px;padding-top:9px}
-  .msg-tool{min-height:38px;padding:8px 12px;font-size:12px}
-  .content{padding:19px 10px}
-  .composer-wrap{padding-left:10px;padding-right:10px}
-  .composer{border-radius:12px;padding:8px}
-  .composer:focus-within{border-radius:7px}
-  #input{font-size:16px;max-height:180px}
-  .send{width:41px;height:41px;border-radius:9px}
-  .auth-card{padding:25px}
-  .splash-logo{width:100px;height:100px}
-  .splash-brand{font-size:31px}
-}
-@media(max-width:380px){
-  .welcome h1{font-size:24px}
-  .msg{max-width:97%}
-  .auth-card{padding:21px}
-  .msg-tool{padding:7px 9px}
-}
-@media(display-mode:standalone){.top{min-height:59px}}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{
-    animation-duration:.01ms!important;animation-iteration-count:1!important;
-    scroll-behavior:auto!important;transition-duration:.01ms!important;
-  }
-}
+@media(max-width:380px){.suggestions{grid-template-columns:1fr}.msg.user{max-width:94%}.topbar{padding:0 8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
-
 <body>
-
-<div class="splash-screen" id="splashScreen" aria-label="RAAD AI loading">
-  <div class="splash-glow"></div>
-  <div class="splash-content">
-    <img class="splash-logo" src="/icons/icon-192.png" alt="RAAD AI Logo">
-    <div class="splash-brand">RAAD <span>AI</span></div>
-    <div class="splash-tagline">ستا شخصي هوښیار مرستیال</div>
-    <div class="splash-loader"></div>
-    <div class="splash-status">ستاسو لپاره چمتو کېږي...</div>
-  </div>
-  <div class="splash-footer">INTELLIGENCE · SIMPLICITY · RAAD AI</div>
-</div>
-
-<section class="auth-page" id="authPage">
-  <div class="auth-card">
-    <div class="auth-logo">RAAD <span>AI</span></div>
-    <div class="auth-sub">ستا شخصي هوښیار مرستیال</div>
-    <h2 class="auth-title" id="authTitle">حساب جوړ کړئ</h2>
-    <form id="authForm">
-      <div class="field" id="nameField">
-        <label>بشپړ نوم</label>
-        <input id="nameInput" type="text" maxlength="100" placeholder="خپل نوم ولیکئ" autocomplete="name">
-      </div>
-      <div class="field">
-        <label>Email</label>
-        <input id="emailInput" type="email" maxlength="254" placeholder="example@email.com" required autocomplete="email">
-      </div>
-      <div class="field">
-        <label>Password</label>
-        <input id="passwordInput" type="password" minlength="8" maxlength="128" placeholder="لږ تر لږه ۸ توري" required autocomplete="current-password">
-      </div>
-      <button class="primary" id="authSubmit" type="submit">حساب جوړ کړئ</button>
-      <div class="error" id="authError"></div>
-    </form>
-    <div class="switch">
-      <span id="switchText">حساب لرئ؟</span>
-      <button type="button" id="switchButton">Login</button>
-    </div>
-  </div>
+<section class="auth-page hidden" id="authPage">
+ <form class="auth-card" id="authForm">
+  <div class="auth-brand">RAAD <span>AI</span></div><p class="muted" style="text-align:center">ستا شخصي هوښیار مرستیال</p>
+  <h2 id="authTitle">حساب ته ننوتل</h2>
+  <div id="nameField" class="hidden"><label for="nameInput">بشپړ نوم</label><input id="nameInput" maxlength="100" autocomplete="name"></div>
+  <label for="emailInput">Email</label><input id="emailInput" type="email" maxlength="254" required autocomplete="email">
+  <label for="passwordInput">Password</label><input id="passwordInput" type="password" minlength="8" maxlength="128" required autocomplete="current-password">
+  <button id="authSubmit">Login</button><div class="error" id="authError"></div>
+  <button class="auth-switch" type="button" id="switchAuth">حساب جوړول</button>
+ </form>
 </section>
-
-<div class="app hidden" id="app">
-  <aside class="sidebar" id="sidebar">
-    <div class="logo">RAAD <span>AI</span></div>
-    <button class="new" id="newChatBtn">＋ نوی چټ</button>
-    <button class="memory-btn" id="memoryBtn">✧ زما شخصي حافظه</button>
-    <button class="install-btn hidden" id="installBtn">↓ اپلیکیشن نصب کړه</button>
-    <div class="history-title">د خبرو تاریخچه</div>
-    <div class="history" id="history"></div>
-    <div class="sidebar-bottom">
-      <div class="profile">
-        <div class="profile-name" id="profileName"></div>
-        <div class="profile-email" id="profileEmail"></div>
-      </div>
-      <button class="logout" id="logoutBtn">له حسابه وتل</button>
-    </div>
-  </aside>
-
-  <main class="main">
-    <header class="top">
-      <button class="menu" id="menuBtn" aria-label="Menu">☰</button>
-      <div class="logo">RAAD <span>AI</span></div>
-      <div class="status">● آنلاین</div>
-    </header>
-
-    <section class="content" id="content">
-      <div class="welcome" id="welcome">
-        <h1>ښه راغلاست RAAD AI ته</h1>
-        <p id="welcomeText">څه ډول مرسته درسره وکړم؟</p>
-      </div>
-      <div class="messages" id="messages"></div>
-    </section>
-
-    <div class="composer-wrap">
-      <div class="composer">
-        <textarea id="input" rows="1" placeholder="خپله پوښتنه ولیکئ..." aria-label="پیغام ولیکئ"></textarea>
-        <button class="send" id="send" type="button" aria-label="Send">↑</button>
-      </div>
-      <div class="note">RAAD AI · ستا شخصي هوښیار مرستیال</div>
-    </div>
-  </main>
-</div>
-
-<div class="modal hidden" id="memoryModal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h2>زما شخصي حافظه</h2>
-      <button class="close" id="closeMemory" aria-label="Close">×</button>
-    </div>
-    <p style="color:#9aacc4;font-size:13px;line-height:1.8">
-      هغه معلومات ولیکه چې غواړې RAAD AI یې په راتلونکو خبرو کې په یاد وساتي.
-    </p>
-    <textarea class="memory-input" id="memoryInput" placeholder="مثلاً: زه د پښتو ژبې سره مینه لرم..."></textarea>
-    <button class="primary" id="saveMemory" style="margin-top:12px">حافظې ته یې وساته</button>
-    <div class="error" id="memoryError"></div>
-    <div class="memory-list" id="memoryList"></div>
+<div id="app" class="hidden">
+ <aside class="sidebar" id="sidebar">
+  <div class="side-head"><div class="brand">RAAD <span>AI</span></div><button class="icon-btn search-circle" id="sideSearch" title="لټون">⌕</button></div>
+  <nav class="nav-list">
+   <button class="nav-row" id="newChat"><span class="nav-ico">✎</span> نوی چټ</button>
+   <button class="nav-row" id="searchChat"><span class="nav-ico">⌕</span> په چټونو کې لټون</button>
+   <button class="nav-row" id="imagesNav"><span class="nav-ico">▧</span> انځورونه</button>
+   <button class="nav-row" id="libraryNav"><span class="nav-ico">▤</span> کتابتون</button>
+   <button class="nav-row" id="customizeNav"><span class="nav-ico">☷</span> شخصي کول</button>
+   <button class="nav-row" id="projectsNav"><span class="nav-ico">▱</span> پروژې</button>
+   <button class="nav-row" id="remoteNav"><span class="nav-ico">▣</span> Remote</button>
+   <button class="nav-row" id="exploreNav"><span class="nav-ico">▦</span> سپړل</button>
+  </nav>
+  <div class="side-label">ثابت شوي</div><div class="pinned-area" id="pinnedList"></div>
+  <div class="side-label">چټونه</div><div class="chat-list" id="history"></div>
+  <div class="side-bottom">
+   <div class="avatar" id="avatar">R</div><div class="profile-meta"><div class="profile-name" id="profileName">RAAD AI</div><div class="profile-email" id="profileEmail"></div></div>
+   <button class="icon-btn" id="accountMenu" title="حساب">⋯</button>
   </div>
+ </aside>
+ <main class="main">
+  <header class="topbar">
+   <div class="top-left"><button class="icon-btn menu-btn" id="menuBtn" aria-label="مینو">☰</button><span class="top-title" id="topTitle">RAAD AI</span></div>
+   <div class="top-right"><button class="icon-btn" id="newTop" title="نوی چټ">✎</button><button class="icon-btn" id="moreTop" title="نور اختیارونه">⋮</button></div>
+  </header>
+  <section class="chat-scroll" id="content">
+   <div class="welcome" id="welcome"><h1>نن څه کول غواړې؟</h1><p>پوښتنه وکړه، فکرونه شریک کړه، یا یو نوی کار پیل کړه.</p>
+    <div class="suggestions">
+     <button class="suggestion" data-prompt="دا موضوع راته په ساده پښتو تشریح کړه"><b>✧ زده کړه</b><span>یوه موضوع په ساده ډول زده کړه</span></button>
+     <button class="suggestion" data-prompt="د دې موضوع لپاره یو پلان جوړ کړه"><b>▤ پلان جوړول</b><span>خپل کارونه منظم کړه</span></button>
+     <button class="suggestion" data-prompt="دا متن راته اصلاح او ښه ولیکه"><b>✎ لیکل</b><span>متن اصلاح او جوړول</span></button>
+     <button class="suggestion" data-prompt="د دې موضوع په اړه څېړنه وکړه"><b>⌕ څېړنه</b><span>معلومات او سرچینې ومومه</span></button>
+    </div>
+   </div>
+   <div class="messages" id="messages"></div>
+  </section>
+  <div class="composer-area">
+   <div class="file-chip hidden" id="fileChip"><span id="fileName"></span><button id="removeFile">×</button></div>
+   <div class="composer">
+    <div class="composer-tools"><button class="attach-btn" id="attachBtn" aria-label="فایل ضمیمه">＋</button></div>
+    <textarea id="input" rows="1" placeholder="له RAAD AI څخه څه پوښتل غواړې؟" aria-label="پیغام ولیکئ"></textarea>
+    <div class="composer-tools"><button class="voice-btn" id="voiceBtn" title="غږ ثبتول">♩</button><button class="send-btn" id="sendBtn" aria-label="لېږل">↑</button></div>
+   </div>
+   <div class="composer-hint">RAAD AI کله ناکله تېروتنه کولی شي؛ مهم معلومات تایید کړه.</div>
+   <input type="file" id="fileInput" class="hidden" accept="image/*,.pdf,.txt,.doc,.docx">
+  </div>
+ </main>
 </div>
-
+<div class="overlay hidden" id="menuOverlay"><div class="drawer-menu" id="chatMenu">
+ <button class="menu-item" data-action="share"><span class="nav-ico">♧</span> شریکول (Share)</button>
+ <button class="menu-item" data-action="pin"><span class="nav-ico">⌖</span> ثابتول (Pin)</button>
+ <button class="menu-item" data-action="lock"><span class="nav-ico">♙</span> چټ قلف کول</button>
+ <button class="menu-item" data-action="project"><span class="nav-ico">▱</span> پروژې ته زیاتول　›</button>
+ <button class="menu-item" data-action="plugins"><span class="nav-ico">⊙</span> Plugins　›</button>
+ <button class="menu-item" data-action="uploads"><span class="nav-ico">♧</span> پورته شوي فایلونه</button>
+ <button class="menu-item" data-action="find"><span class="nav-ico">⌕</span> په چټ کې لټون</button>
+ <button class="menu-item" data-action="home"><span class="nav-ico">⌂</span> کورپاڼې ته زیاتول</button>
+ <button class="menu-item" data-action="archive"><span class="nav-ico">▣</span> آرشیف</button>
+ <div class="menu-sep"></div><button class="menu-item danger" data-action="delete"><span class="nav-ico">♜</span> چټ حذفول</button>
+</div></div>
+<div class="overlay hidden" id="modalOverlay"><div class="modal-card" id="modalCard"><div class="modal-head"><h2 id="modalTitle">لټون</h2><button class="close-btn" id="closeModal">×</button></div><div id="modalBody"></div></div></div>
 <script>
 "use strict";
-
 const API="https://raad-ai-gkin.onrender.com";
-
-let token=localStorage.getItem("raad_token")||"";
-let user=null;
-
-try{
-  user=JSON.parse(localStorage.getItem("raad_user")||"null");
-}catch(error){
-  user=null;
-}
-
-let chats=[];
-let currentId=null;
-let busy=false;
-let authMode="register";
-let deferredInstall=null;
-let activeMessageElement=null;
-let speakingButton=null;
-
 const $=id=>document.getElementById(id);
-
-/* SPLASH */
-function hideSplash(){
-  const splash=$("splashScreen");
-  if(!splash)return;
-  splash.classList.add("hide");
-  setTimeout(()=>splash.remove(),650);
-}
-
-function authHeaders(){
-  return {
-    "Content-Type":"application/json",
-    "Authorization":"Bearer "+token
-  };
-}
-
-function saveUser(data){
-  if(!data.access_token||!data.user){
-    throw new Error("د سرور د حساب معلومات سم نه دي.");
-  }
-  token=data.access_token;
-  user=data.user;
-  localStorage.setItem("raad_token",token);
-  localStorage.setItem("raad_user",JSON.stringify(user));
-}
-
-function clearUser(){
-  stopSpeaking();
-  token="";
-  user=null;
-  chats=[];
-  currentId=null;
-  activeMessageElement=null;
-  localStorage.removeItem("raad_token");
-  localStorage.removeItem("raad_user");
-}
-
-function showAuth(){
-  $("authPage").classList.remove("hidden");
-  $("app").classList.add("hidden");
-}
-
-function showApp(){
-  if(!user)return;
-  $("authPage").classList.add("hidden");
-  $("app").classList.remove("hidden");
-  $("profileName").textContent=user.name||"RAAD AI User";
-  $("profileEmail").textContent=user.email||"";
-  $("welcomeText").textContent=
-    "ښه راغلاست، "+(user.name||"ملګري")+"! څه ډول مرسته درسره وکړم؟";
-}
-
-function setAuthMode(mode){
-  authMode=mode;
-  const register=mode==="register";
-  $("authTitle").textContent=register?"حساب جوړ کړئ":"خپل حساب ته ننوځئ";
-  $("authSubmit").textContent=register?"حساب جوړ کړئ":"Login";
-  $("nameField").classList.toggle("hidden",!register);
-  $("switchText").textContent=register?"حساب لرئ؟":"حساب نه لرئ؟";
-  $("switchButton").textContent=register?"Login":"Register";
-  $("authError").textContent="";
-  $("passwordInput").value="";
-  $("passwordInput").autocomplete=register?"new-password":"current-password";
-}
-
-$("switchButton").addEventListener("click",()=>{
-  setAuthMode(authMode==="register"?"login":"register");
-});
-
-/* AUTH */
-$("authForm").addEventListener("submit",async event=>{
-  event.preventDefault();
-  const name=$("nameInput").value.trim();
-  const email=$("emailInput").value.trim();
-  const password=$("passwordInput").value;
-
-  if(authMode==="register"&&name.length<2){
-    $("authError").textContent="خپل بشپړ نوم ولیکئ.";
-    return;
-  }
-  if(password.length<8){
-    $("authError").textContent="پاسورډ باید لږ تر لږه ۸ توري ولري.";
-    return;
-  }
-
-  const button=$("authSubmit");
-  button.disabled=true;
-  button.textContent="مهرباني وکړئ...";
-  $("authError").textContent="";
-
-  try{
-    const endpoint=authMode==="register"?"/auth/register":"/auth/login";
-    const body=authMode==="register"?{name,email,password}:{email,password};
-
-    const response=await fetch(API+endpoint,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(body)
-    });
-
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.detail||"ستونزه رامنځته شوه.");
-
-    saveUser(data);
-    showApp();
-    await loadChats();
-  }catch(error){
-    $("authError").textContent=error.message;
-  }finally{
-    button.disabled=false;
-    button.textContent=authMode==="register"?"حساب جوړ کړئ":"Login";
-  }
-});
-
-/* LOGOUT */
-$("logoutBtn").addEventListener("click",()=>{
-  if(busy)return;
-  if(!confirm("ایا غواړې له خپل حسابه ووځې؟"))return;
-  clearUser();
-  showAuth();
-  setAuthMode("login");
-});
-
-/* CHAT HELPERS */
-function makeId(){
-  return Date.now().toString()+Math.random().toString(36).slice(2,8);
-}
-function currentChat(){
-  return chats.find(chat=>chat.id===currentId);
-}
-
-/* SOURCE LINKS */
-function getSourceName(url){
-  try{
-    const host=new URL(url).hostname.toLowerCase().replace(/^www\./,"");
-    const names={
-      "reuters.com":"Reuters","apnews.com":"Associated Press",
-      "bbc.com":"BBC News","bbc.co.uk":"BBC News",
-      "tolonews.com":"TOLOnews","ariananews.af":"Ariana News",
-      "khaama.com":"Khaama Press","pajhwok.com":"Pajhwok",
-      "8am.media":"Etilaatroz","afintl.com":"Afghanistan International",
-      "amu.tv":"Amu TV","shamshadnews.com":"Shamshad TV",
-      "rferl.org":"Radio Azadi","voanews.com":"Voice of America",
-      "aljazeera.com":"Al Jazeera","dw.com":"DW",
-      "france24.com":"France 24","euronews.com":"Euronews",
-      "theguardian.com":"The Guardian","npr.org":"NPR",
-      "news.sky.com":"Sky News","un.org":"United Nations",
-      "who.int":"WHO","unicef.org":"UNICEF"
-    };
-    if(names[host])return names[host];
-    const parts=host.split(".");
-    let label=parts.length>1?parts[parts.length-2]:host;
-    return label.charAt(0).toUpperCase()+label.slice(1);
-  }catch(error){
-    return "د خبر سرچینه";
-  }
-}
-
-function safeHttpUrl(value){
-  try{
-    const url=new URL(value);
-    if(url.protocol!=="https:"&&url.protocol!=="http:")return null;
-    return url.href;
-  }catch(error){
-    return null;
-  }
-}
-
-function createSourceLink(label,url){
-  const safeUrl=safeHttpUrl(url);
-  if(!safeUrl)return document.createTextNode(label);
-
-  const link=document.createElement("a");
-  link.className="source-link";
-  link.href=safeUrl;
-  link.target="_blank";
-  link.rel="noopener noreferrer";
-  link.title="اصلي خبر پرانیزئ: "+label;
-
-  const icon=document.createElement("span");
-  icon.className="source-link-icon";
-  icon.textContent="↗";
-
-  const text=document.createElement("span");
-  text.textContent=label||getSourceName(safeUrl);
-
-  link.append(icon,text);
-  return link;
-}
-
-function renderMessageContent(element,content){
-  element.replaceChildren();
-  if(!content)return;
-
-  const pattern=/\[([^\]]{1,100})\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"']+)/gi;
-  let lastIndex=0;
-  let match;
-
-  while((match=pattern.exec(content))!==null){
-    if(match.index>lastIndex){
-      element.appendChild(document.createTextNode(content.slice(lastIndex,match.index)));
-    }
-
-    if(match[1]&&match[2]){
-      const url=safeHttpUrl(match[2]);
-      if(url)element.appendChild(createSourceLink(match[1],url));
-      else element.appendChild(document.createTextNode(match[0]));
-    }else{
-      const url=safeHttpUrl(match[3]);
-      if(url)element.appendChild(createSourceLink(getSourceName(url),url));
-      else element.appendChild(document.createTextNode(match[0]));
-    }
-    lastIndex=pattern.lastIndex;
-  }
-
-  if(lastIndex<content.length){
-    element.appendChild(document.createTextNode(content.slice(lastIndex)));
-  }
-}
-
-/* COPY MESSAGE */
-async function copyMessage(button,getText){
-  const text=typeof getText==="function"?getText():String(getText||"");
-  if(!text)return;
-
-  try{
-    if(navigator.clipboard&&window.isSecureContext){
-      await navigator.clipboard.writeText(text);
-    }else{
-      const temporary=document.createElement("textarea");
-      temporary.value=text;
-      temporary.setAttribute("readonly","");
-      temporary.setAttribute("aria-hidden","true");
-      temporary.style.position="fixed";
-      temporary.style.top="0";
-      temporary.style.left="-9999px";
-      temporary.style.opacity="0";
-      temporary.style.pointerEvents="none";
-      document.body.appendChild(temporary);
-      temporary.focus();
-      temporary.select();
-      temporary.setSelectionRange(0,temporary.value.length);
-      const copied=document.execCommand("copy");
-      temporary.remove();
-      if(!copied)throw new Error("Copy command failed");
-    }
-
-    const oldText=button.textContent;
-    button.textContent="✓ کاپي شو";
-    button.classList.add("copied");
-    setTimeout(()=>{
-      if(button.isConnected){
-        button.textContent=oldText;
-        button.classList.remove("copied");
-      }
-    },1500);
-  }catch(error){
-    console.error("Copy error:",error);
-    button.textContent="کاپي ناکام";
-    setTimeout(()=>{
-      if(button.isConnected)button.textContent="کاپي";
-    },1500);
-  }
-}
-
-/* READ ALOUD */
-function stopSpeaking(){
-  if("speechSynthesis" in window){
-    window.speechSynthesis.cancel();
-  }
-
-  if(speakingButton&&speakingButton.isConnected){
-    speakingButton.classList.remove("speaking");
-    speakingButton.textContent="🔊 غږول";
-  }
-
-  speakingButton=null;
-}
-
-function speakMessage(button,getText){
-  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
-    alert("ستاسې براوزر د غږ لوستلو ملاتړ نه کوي.");
-    return;
-  }
-
-  if(speakingButton===button){
-    stopSpeaking();
-    return;
-  }
-
-  stopSpeaking();
-
-  const text=typeof getText==="function"?getText():String(getText||"");
-  if(!text.trim())return;
-
-  const utterance=new SpeechSynthesisUtterance(text);
-
-  /* د پښتو ژبې غږ؛ که وسیله یې ونه لري، خپل موجود غږ کاروي */
-  utterance.lang="ps-AF";
-  utterance.rate=0.92;
-  utterance.pitch=1;
-  utterance.volume=1;
-
-  speakingButton=button;
-  button.classList.add("speaking");
-  button.textContent="■ غږ بند کړه";
-
-  utterance.onend=()=>{
-    if(speakingButton===button){
-      button.classList.remove("speaking");
-      button.textContent="🔊 غږول";
-      speakingButton=null;
-    }
-  };
-
-  utterance.onerror=()=>{
-    if(speakingButton===button){
-      button.classList.remove("speaking");
-      button.textContent="🔊 غږول";
-      speakingButton=null;
-    }
-  };
-
-  window.speechSynthesis.speak(utterance);
-}
-
-/* MESSAGE SELECTION */
-function setActiveMessage(element){
-  if(activeMessageElement&&activeMessageElement!==element){
-    activeMessageElement.classList.remove("active-selection");
-  }
-
-  activeMessageElement=element||null;
-
-  if(activeMessageElement){
-    activeMessageElement.classList.add("active-selection");
-  }
-}
-
-/*
-  د پیغام لمس یوازې هماغه پیغام فعالوي.
-  دلته preventDefault نه کاروو، ځکه په موبایل کې
-  د Long Press اصلي Text Selection باید کار وکړي.
-*/
-document.addEventListener("pointerdown",event=>{
-  const message=event.target.closest(".msg");
-
-  if(message){
-    setActiveMessage(message);
-    return;
-  }
-
-  if(event.target.closest("#app")&&!event.target.closest(".msg-toolbar")){
-    setActiveMessage(null);
-  }
-},true);
-
-/* Ctrl+A / Cmd+A - یوازې فعال پیغام */
-window.addEventListener("keydown",event=>{
-  const isSelectAll=
-    (event.ctrlKey||event.metaKey)&&
-    event.key.toLowerCase()==="a";
-
-  if(!isSelectAll)return;
-
-  const target=event.target;
-  const tagName=target&&target.tagName?target.tagName.toLowerCase():"";
-
-  const isEditable=
-    tagName==="input"||
-    tagName==="textarea"||
-    (target&&target.isContentEditable);
-
-  if(isEditable)return;
-
-  const insideApp=target&&target.closest&&target.closest("#app");
-
-  if(activeMessageElement&&activeMessageElement.isConnected){
-    event.preventDefault();
-    event.stopPropagation();
-
-    const content=activeMessageElement.querySelector(".msg-content");
-
-    if(content){
-      const selection=window.getSelection();
-      const range=document.createRange();
-      range.selectNodeContents(content);
-      selection.removeAllRanges();
-      selection.addRange(range);
-    }
-    return;
-  }
-
-  if(insideApp){
-    event.preventDefault();
-    event.stopPropagation();
-  }
-},true);
-
-/* NEW CHAT */
-async function newChat(){
-  if(busy)return;
-  const chat={id:makeId(),title:"نوی چټ",messages:[]};
-
-  try{
-    const response=await fetch(API+"/chats",{
-      method:"POST",
-      headers:authHeaders(),
-      body:JSON.stringify({chat_id:chat.id,title:chat.title})
-    });
-
-    if(response.status===401){
-      clearUser();showAuth();return;
-    }
-    if(!response.ok)throw new Error("Could not create chat");
-
-    chats.unshift(chat);
-    currentId=chat.id;
-    setActiveMessage(null);
-    stopSpeaking();
-    render();
-    $("sidebar").classList.remove("open");
-    $("input").focus();
-  }catch(error){
-    alert("نوی چټ جوړ نه شو. بیا هڅه وکړئ.");
-  }
-}
-
-/* SELECT CHAT */
-async function selectChat(id){
-  if(busy)return;
-
-  stopSpeaking();
-  currentId=id;
-  setActiveMessage(null);
-  render();
-  $("sidebar").classList.remove("open");
-
-  try{
-    const response=await fetch(
-      API+"/history/"+encodeURIComponent(id),
-      {headers:authHeaders()}
-    );
-
-    if(response.status===401){
-      clearUser();showAuth();return;
-    }
-    if(!response.ok)throw new Error("History unavailable");
-
-    const data=await response.json();
-    const chat=currentChat();
-
-    if(chat&&Array.isArray(data.messages)){
-      chat.messages=data.messages;
-      setActiveMessage(null);
-      render();
-    }
-  }catch(error){
-    console.error("Chat history:",error);
-  }
-}
-
-/* RENAME CHAT */
-async function renameChat(id){
-  const chat=chats.find(item=>item.id===id);
-  if(!chat)return;
-
-  const title=prompt("د چټ نوی نوم ولیکئ:",chat.title);
-  if(title===null)return;
-
-  const newTitle=title.trim();
-  if(!newTitle){
-    alert("نوم تش نه شي پاتې کېدای.");
-    return;
-  }
-
-  try{
-    const response=await fetch(
-      API+"/chats/"+encodeURIComponent(id),
-      {
-        method:"PATCH",
-        headers:authHeaders(),
-        body:JSON.stringify({title:newTitle})
-      }
-    );
-    if(!response.ok)throw new Error("Rename failed");
-
-    chat.title=newTitle.slice(0,200);
-    render();
-  }catch(error){
-    alert("د نوم بدلولو پر مهال ستونزه رامنځته شوه.");
-  }
-}
-
-/* DELETE CHAT */
-async function deleteChat(id){
-  if(busy)return;
-  if(!confirm("ایا غواړې دا چټ او ټول پیغامونه یې حذف کړې؟"))return;
-
-  try{
-    const response=await fetch(
-      API+"/chats/"+encodeURIComponent(id),
-      {method:"DELETE",headers:authHeaders()}
-    );
-    if(!response.ok)throw new Error("Delete failed");
-
-    chats=chats.filter(chat=>chat.id!==id);
-
-    if(currentId===id){
-      currentId=null;
-      setActiveMessage(null);
-      stopSpeaking();
-      render();
-      if(chats.length)await selectChat(chats[0].id);
-    }else{
-      render();
-    }
-  }catch(error){
-    alert("چټ حذف نه شو.");
-  }
-}
-
-/* RENDER */
-function render(){
-  const list=$("history");
-  list.innerHTML="";
-
-  if(!chats.length){
-    const empty=document.createElement("div");
-    empty.className="empty-history";
-    empty.textContent="تر اوسه کوم چټ نشته";
-    list.appendChild(empty);
-  }
-
-  chats.forEach(chat=>{
-    const item=document.createElement("div");
-    item.className="chat-item"+(chat.id===currentId?" active":"");
-
-    const name=document.createElement("button");
-    name.className="chat-name";
-    name.textContent=chat.title;
-    name.onclick=()=>selectChat(chat.id);
-
-    const actions=document.createElement("div");
-    actions.className="chat-actions";
-
-    const rename=document.createElement("button");
-    rename.className="action";
-    rename.textContent="✎";
-    rename.title="Rename";
-    rename.setAttribute("aria-label","Rename chat");
-    rename.onclick=()=>renameChat(chat.id);
-
-    const del=document.createElement("button");
-    del.className="action delete";
-    del.textContent="×";
-    del.title="Delete";
-    del.setAttribute("aria-label","Delete chat");
-    del.onclick=()=>deleteChat(chat.id);
-
-    actions.append(rename,del);
-    item.append(name,actions);
-    list.appendChild(item);
-  });
-
-  const box=$("messages");
-  box.innerHTML="";
-  setActiveMessage(null);
-
-  const chat=currentChat();
-  $("welcome").style.display=
-    chat&&chat.messages.length?"none":"block";
-
-  if(chat){
-    chat.messages.forEach(message=>{
-      const div=document.createElement("div");
-      div.className="msg "+(message.role==="user"?"user":"ai");
-      div.tabIndex=-1;
-
-      const content=document.createElement("div");
-      content.className="msg-content";
-      renderMessageContent(content,message.content||"");
-
-      /* د پیغام لاندې د تڼیو جلا Toolbar */
-      const toolbar=document.createElement("div");
-      toolbar.className="msg-toolbar";
-
-      /* COPY */
-      const copy=document.createElement("button");
-      copy.type="button";
-      copy.className="msg-tool";
-      copy.textContent="▣ کاپي";
-      copy.setAttribute("aria-label","Copy message");
-      copy.addEventListener("click",event=>{
-        event.stopPropagation();
-        copyMessage(copy,()=>message.content||"");
-      });
-
-      /* SPEAKER */
-      const speaker=document.createElement("button");
-      speaker.type="button";
-      speaker.className="msg-tool";
-      speaker.textContent="🔊 غږول";
-      speaker.setAttribute("aria-label","Read message aloud");
-      speaker.addEventListener("click",event=>{
-        event.stopPropagation();
-        speakMessage(speaker,()=>message.content||"");
-      });
-
-      toolbar.append(copy,speaker);
-      div.append(content,toolbar);
-      box.appendChild(div);
-    });
-  }
-
-  $("content").scrollTop=$("content").scrollHeight;
-}
-
-/* SEND MESSAGE */
-async function sendMessage(){
-  const input=$("input");
-  const message=input.value.trim();
-
-  if(!message||busy)return;
-  if(!currentChat()){
-    alert("لومړی نوی چټ جوړ کړئ.");
-    return;
-  }
-
-  const chat=currentChat();
-  chat.messages.push({role:"user",content:message});
-
-  if(chat.messages.length===1){
-    chat.title=message.slice(0,30);
-  }
-
-  input.value="";
-  resizeInput();
-
-  busy=true;
-  $("send").disabled=true;
-
-  const assistantMessage={role:"assistant",content:""};
-  chat.messages.push(assistantMessage);
-  render();
-
-  let fullAnswer="";
-  let buffer="";
-
-  function processLine(line){
-    line=line.trim();
-    if(!line.startsWith("data:"))return;
-
-    const data=line.slice(5).trim();
-    if(!data||data==="[DONE]")return;
-
-    const parsed=JSON.parse(data);
-    if(parsed.error)throw new Error(parsed.error);
-
-    if(typeof parsed.content==="string"){
-      fullAnswer+=parsed.content;
-      assistantMessage.content=fullAnswer;
-
-      const assistantDiv=$("messages").lastElementChild;
-
-      if(assistantDiv){
-        const content=assistantDiv.querySelector(".msg-content");
-
-        if(content){
-          renderMessageContent(content,fullAnswer);
-
-          const cursor=document.createElement("span");
-          cursor.className="typing-cursor";
-          content.appendChild(cursor);
-        }
-      }
-
-      $("content").scrollTop=$("content").scrollHeight;
-    }
-  }
-
-  try{
-    const response=await fetch(API+"/chat/stream",{
-      method:"POST",
-      headers:{
-        ...authHeaders(),
-        "Accept":"text/event-stream"
-      },
-      body:JSON.stringify({
-        message,
-        model:"openai/gpt-4o-mini",
-        chat_id:chat.id,
-        history:[]
-      })
-    });
-
-    if(response.status===401){
-      throw new Error("Login پای ته رسېدلی؛ بیا Login وکړئ.");
-    }
-
-    if(!response.ok){
-      let detail="AI service error";
-      try{
-        const data=await response.json();
-        detail=data.detail||detail;
-      }catch(error){}
-      throw new Error(detail);
-    }
-
-    if(!response.body){
-      throw new Error("Streaming ملاتړ نه لري.");
-    }
-
-    const reader=response.body.getReader();
-    const decoder=new TextDecoder();
-
-    while(true){
-      const result=await reader.read();
-      if(result.done)break;
-
-      buffer+=decoder.decode(result.value,{stream:true});
-      const lines=buffer.split("\n");
-      buffer=lines.pop()||"";
-
-      for(const line of lines){
-        processLine(line);
-      }
-    }
-
-    buffer+=decoder.decode();
-    if(buffer.trim())processLine(buffer);
-
-    if(!fullAnswer)throw new Error("ځواب ترلاسه نه شو.");
-
-  }catch(error){
-    console.error("Chat error:",error);
-
-    assistantMessage.content=
-      fullAnswer
-      ?fullAnswer+"\n\n(اړیکه پرې شوه؛ پاتې ځواب ترلاسه نه شو.)"
-      :"ستونزه: "+error.message;
-
-  }finally{
-    busy=false;
-    $("send").disabled=false;
-    render();
-    input.focus();
-  }
-}
-
-/* LOAD CHAT HISTORY */
-async function loadChats(){
-  try{
-    const response=await fetch(API+"/chats",{headers:authHeaders()});
-
-    if(response.status===401){
-      clearUser();
-      showAuth();
-      setAuthMode("login");
-      return;
-    }
-    if(!response.ok)throw new Error("Could not load chats");
-
-    const data=await response.json();
-
-    chats=(data.chats||[]).map(item=>({
-      id:item.chat_id,
-      title:item.title,
-      messages:[]
-    }));
-
-    if(chats.length){
-      currentId=chats[0].id;
-      await selectChat(currentId);
-    }else{
-      currentId=null;
-      render();
-    }
-  }catch(error){
-    console.error("Load chats:",error);
-    alert("د خبرو تاریخچه ترلاسه نه شوه.");
-  }
-}
-
-/* PERSONAL MEMORY */
-async function openMemory(){
-  $("memoryModal").classList.remove("hidden");
-  $("memoryError").textContent="";
-  $("memoryInput").value="";
-  await loadMemories();
-}
-
-async function loadMemories(){
-  const list=$("memoryList");
-  list.innerHTML="";
-
-  try{
-    const response=await fetch(API+"/memory",{headers:authHeaders()});
-
-    if(response.status===401)throw new Error("بیا Login وکړئ.");
-    if(!response.ok)throw new Error("Memory unavailable");
-
-    const data=await response.json();
-    const memories=data.memories||[];
-
-    if(!memories.length){
-      list.textContent="تر اوسه هېڅ معلومات نه دي ساتل شوي.";
-      list.style.color="#91a7c0";
-      list.style.fontSize="13px";
-      return;
-    }
-
-    list.style.color="";
-    list.style.fontSize="";
-
-    memories.forEach(memory=>{
-      const item=document.createElement("div");
-      item.className="memory-item";
-
-      const content=document.createElement("div");
-      content.className="memory-text";
-      content.textContent=memory.content;
-
-      const del=document.createElement("button");
-      del.className="memory-delete";
-      del.textContent="حذف";
-      del.onclick=()=>deleteMemory(memory.id);
-
-      item.append(content,del);
-      list.appendChild(item);
-    });
-  }catch(error){
-    $("memoryError").textContent="حافظه ترلاسه نه شوه: "+error.message;
-  }
-}
-
-async function saveMemory(){
-  const content=$("memoryInput").value.trim();
-
-  if(!content){
-    $("memoryError").textContent="لومړی معلومات ولیکئ.";
-    return;
-  }
-
-  const button=$("saveMemory");
-  button.disabled=true;
-  button.textContent="مهرباني وکړئ...";
-
-  try{
-    const response=await fetch(API+"/memory",{
-      method:"POST",
-      headers:authHeaders(),
-      body:JSON.stringify({content})
-    });
-
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.detail||"Save failed");
-
-    $("memoryInput").value="";
-    $("memoryError").textContent="معلومات په بریالیتوب وساتل شول.";
-    await loadMemories();
-  }catch(error){
-    $("memoryError").textContent=error.message;
-  }finally{
-    button.disabled=false;
-    button.textContent="حافظې ته یې وساته";
-  }
-}
-
-async function deleteMemory(id){
-  if(!confirm("دا معلومات له حافظې حذف کړې؟"))return;
-
-  try{
-    const response=await fetch(
-      API+"/memory/"+encodeURIComponent(id),
-      {method:"DELETE",headers:authHeaders()}
-    );
-
-    if(!response.ok)throw new Error("Delete failed");
-    await loadMemories();
-  }catch(error){
-    $("memoryError").textContent="حذف ترسره نه شو.";
-  }
-}
-
-/* INPUT */
-function resizeInput(){
-  const input=$("input");
-  input.style.height="auto";
-  const height=Math.min(input.scrollHeight,220);
-  input.style.height=height+"px";
-  input.style.overflowY=input.scrollHeight>220?"auto":"hidden";
-}
-
-$("input").addEventListener("input",resizeInput);
-
-$("input").addEventListener("keydown",event=>{
-  if(event.key==="Enter"&&!event.shiftKey){
-    event.preventDefault();
-    sendMessage();
-  }
-});
-
-$("send").addEventListener("click",sendMessage);
-$("newChatBtn").addEventListener("click",newChat);
-
-$("menuBtn").addEventListener("click",()=>{
-  $("sidebar").classList.toggle("open");
-});
-
-$("memoryBtn").addEventListener("click",openMemory);
-
-$("closeMemory").addEventListener("click",()=>{
-  $("memoryModal").classList.add("hidden");
-});
-
-$("memoryModal").addEventListener("click",event=>{
-  if(event.target===$("memoryModal")){
-    $("memoryModal").classList.add("hidden");
-  }
-});
-
-$("saveMemory").addEventListener("click",saveMemory);
-
-/* MOBILE SIDEBAR */
-$("content").addEventListener("click",event=>{
-  if(window.innerWidth<=700&&!event.target.closest(".msg")){
-    $("sidebar").classList.remove("open");
-  }
-});
-
-/* PWA INSTALL */
-window.addEventListener("beforeinstallprompt",event=>{
-  event.preventDefault();
-  deferredInstall=event;
-  $("installBtn").classList.remove("hidden");
-});
-
-$("installBtn").addEventListener("click",async()=>{
-  if(!deferredInstall)return;
-  deferredInstall.prompt();
-  await deferredInstall.userChoice;
-  deferredInstall=null;
-  $("installBtn").classList.add("hidden");
-});
-
-window.addEventListener("appinstalled",()=>{
-  $("installBtn").classList.add("hidden");
-  deferredInstall=null;
-});
-
-/* SERVICE WORKER */
-if("serviceWorker" in navigator){
-  window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("/service-worker.js")
-      .catch(error=>console.error("Service worker:",error));
-  });
-}
-
-/* START */
-async function start(){
-  try{
-    if(!token||!user){
-      showAuth();
-      return;
-    }
-
-    const response=await fetch(API+"/auth/me",{headers:authHeaders()});
-    if(!response.ok)throw new Error("Login expired");
-
-    user=await response.json();
-    localStorage.setItem("raad_user",JSON.stringify(user));
-
-    showApp();
-    await loadChats();
-
-  }catch(error){
-    clearUser();
-    showAuth();
-    setAuthMode("login");
-  }finally{
-    hideSplash();
-  }
-}
-
-setAuthMode("register");
-start();
+let token=localStorage.getItem("raad_token")||"",user=null,chats=[],currentId=null,busy=false,authMode="login",activeMessage=null,selectedFile=null,recognition=null;
+try{user=JSON.parse(localStorage.getItem("raad_user")||"null")}catch(e){user=null}
+const pinnedKey="raad_pinned_chats",archivedKey="raad_archived_chats",lockedKey="raad_locked_chats";
+const readSet=k=>{try{return new Set(JSON.parse(localStorage.getItem(k)||"[]"))}catch(e){return new Set()}};
+let pinned=readSet(pinnedKey),archived=readSet(archivedKey),locked=readSet(lockedKey);
+const saveSets=()=>{localStorage.setItem(pinnedKey,JSON.stringify([...pinned]));localStorage.setItem(archivedKey,JSON.stringify([...archived]));localStorage.setItem(lockedKey,JSON.stringify([...locked]))};
+function headers(){return{"Content-Type":"application/json","Authorization":"Bearer "+token}}
+function saveUser(d){if(!d.access_token||!d.user)throw Error("د حساب معلومات ناسم دي");token=d.access_token;user=d.user;localStorage.setItem("raad_token",token);localStorage.setItem("raad_user",JSON.stringify(user))}
+function clearUser(){token="";user=null;chats=[];currentId=null;localStorage.removeItem("raad_token");localStorage.removeItem("raad_user")}
+function showAuth(){ $("authPage").classList.remove("hidden");$("app").classList.add("hidden")}
+function showApp(){ $("authPage").classList.add("hidden");$("app").classList.remove("hidden");$("profileName").textContent=user?.name||"RAAD AI";$("profileEmail").textContent=user?.email||"";$("avatar").textContent=(user?.name||"R").slice(0,1).toUpperCase()}
+function setAuth(mode){authMode=mode;let reg=mode==="register";$("authTitle").textContent=reg?"حساب جوړ کړئ":"خپل حساب ته ننوتل";$("nameField").classList.toggle("hidden",!reg);$("authSubmit").textContent=reg?"حساب جوړول":"Login";$("switchAuth").textContent=reg?"بېرته Login ته":"نوی حساب جوړول";$("authError").textContent=""}
+$("switchAuth").onclick=()=>setAuth(authMode==="login"?"register":"login");
+$("authForm").onsubmit=async e=>{e.preventDefault();let name=$("nameInput").value.trim(),email=$("emailInput").value.trim(),password=$("passwordInput").value;if(password.length<8){$("authError").textContent="پاسورډ لږ تر لږه ۸ توري ولري.";return}if(authMode==="register"&&name.length<2){$("authError").textContent="خپل نوم ولیکئ.";return}let b=$("authSubmit");b.disabled=true;try{let r=await fetch(API+(authMode==="register"?"/auth/register":"/auth/login"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(authMode==="register"?{name,email,password}:{email,password})});let d=await r.json();if(!r.ok)throw Error(d.detail||"د ننوتلو ستونزه");saveUser(d);showApp();await loadChats()}catch(err){$("authError").textContent=err.message}finally{b.disabled=false}};
+$("accountMenu").onclick=()=>openModal("حساب او تنظیمات",`<p class="muted">حساب: ${escapeHtml(user?.email||"")}</p><button class="primary-btn" id="logoutBtn">له حسابه وتل</button><button class="primary-btn" id="themeBtn">د بڼې بدلول</button>`); 
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function makeId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function currentChat(){return chats.find(c=>c.id===currentId)}
+async function newChat(){if(busy)return;try{let id=makeId();let r=await fetch(API+"/chats",{method:"POST",headers:headers(),body:JSON.stringify({chat_id:id,title:"نوی چټ"})});if(r.status===401)throw Error("Login بیا وکړئ");if(!r.ok)throw Error("نوی چټ جوړ نه شو");chats.unshift({id,title:"نوی چټ",messages:[]});currentId=id;render();closeSidebar();$("input").focus()}catch(e){alert(e.message)}}
+async function loadChats(){try{let r=await fetch(API+"/chats",{headers:headers()});if(r.status===401)throw Error("Login ختم شوی");if(!r.ok)throw Error("تاریخچه ترلاسه نه شوه");let d=await r.json();chats=(d.chats||[]).map(x=>({id:x.chat_id,title:x.title||"نوی چټ",messages:[]}));if(chats.length){currentId=chats.find(c=>!archived.has(c.id))?.id||chats[0].id;await selectChat(currentId)}else{currentId=null;render()}}catch(e){console.error(e);if(!token){showAuth()}else alert(e.message)}}
+async function selectChat(id){if(busy)return;if(locked.has(id)&&!confirm("دا چټ قلف دی. د پرانیستلو اجازه ورکوې؟"))return;currentId=id;render();closeSidebar();try{let r=await fetch(API+"/history/"+encodeURIComponent(id),{headers:headers()});if(r.status===401)throw Error("Login بیا وکړئ");if(!r.ok)throw Error("د چټ تاریخچه ترلاسه نه شوه");let d=await r.json(),c=currentChat();if(c&&Array.isArray(d.messages)){c.messages=d.messages;render()}}catch(e){console.error(e)}}
+async function renameChat(id){let c=chats.find(x=>x.id===id);if(!c)return;let t=prompt("د چټ نوی نوم:",c.title);if(t===null||!t.trim())return;try{let r=await fetch(API+"/chats/"+encodeURIComponent(id),{method:"PATCH",headers:headers(),body:JSON.stringify({title:t.trim()})});if(!r.ok)throw Error();c.title=t.trim().slice(0,150);render()}catch(e){alert("نوم بدل نه شو")}}
+async function deleteChat(id){if(!confirm("دا چټ او پیغامونه یې حذف شي؟"))return;try{let r=await fetch(API+"/chats/"+encodeURIComponent(id),{method:"DELETE",headers:headers()});if(!r.ok)throw Error();chats=chats.filter(c=>c.id!==id);pinned.delete(id);archived.delete(id);locked.delete(id);saveSets();if(currentId===id)currentId=chats[0]?.id||null;render();if(currentId)await selectChat(currentId)}catch(e){alert("چټ حذف نه شو")}}
+function render(){let hist=$("history"),pinBox=$("pinnedList");hist.replaceChildren();pinBox.replaceChildren();chats.filter(c=>!archived.has(c.id)).forEach(c=>{let row=document.createElement("div");row.className="chat-row"+(c.id===currentId?" active":"");let title=document.createElement("button");title.className="chat-title";title.textContent=(locked.has(c.id)?"🔒 ":"")+c.title;title.onclick=()=>selectChat(c.id);let more=document.createElement("button");more.className="chat-more";more.textContent="⋯";more.onclick=()=>{currentId=c.id;render();openChatMenu()};row.append(title,more);hist.append(row);if(pinned.has(c.id)){let p=row.cloneNode(true);p.querySelector(".chat-title").onclick=()=>selectChat(c.id);p.querySelector(".chat-more").onclick=()=>{currentId=c.id;openChatMenu()};pinBox.append(p)}});if(!hist.children.length)hist.innerHTML='<p class="muted" style="padding:8px">تر اوسه چټ نشته</p>';
+let box=$("messages");box.replaceChildren();let c=currentChat();$("welcome").classList.toggle("hidden",!!(c&&c.messages.length));$("topTitle").textContent=c?.title||"RAAD AI";if(!c)return;c.messages.forEach((m,i)=>{let wrap=document.createElement("article");wrap.className="msg-wrap";let msg=document.createElement("div");msg.className="msg "+(m.role==="user"?"user":"ai");let content=document.createElement("div");content.className="msg-content";content.dataset.messageIndex=i;renderContent(content,m.content||"");msg.append(content);wrap.append(msg);if(m.role!=="user"||m.content){let bar=document.createElement("div");bar.className="msg-toolbar";bar.append(makeTool("▢","کاپي",()=>copyText(m.content||"")),makeTool("♡","خوښول",e=>toggleFeedback(e,"like")),makeTool("♧","نه خوښول",e=>toggleFeedback(e,"dislike")),makeTool("◖))","غږول",e=>speak(m.content||"",e)),makeTool("↗","شریکول",()=>shareText(m.content||"")),makeTool("⋮","نور",()=>openMessageMenu(m,i)));wrap.append(bar)}box.append(wrap)});$("content").scrollTop=$("content").scrollHeight}
+function makeTool(icon,label,fn){let b=document.createElement("button");b.className="tool-btn";b.type="button";b.title=label;b.setAttribute("aria-label",label);b.innerHTML=`<span>${icon}</span><span class="tool-label">${label}</span>`;b.onclick=e=>{e.stopPropagation();fn(b)};return b}
+function renderContent(el,text){el.replaceChildren();let re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"']+)/gi,last=0,m;while((m=re.exec(text))){el.append(document.createTextNode(text.slice(last,m.index)));let url=m[2]||m[3],a=document.createElement("a");try{let u=new URL(url);if(!["https:","http:"].includes(u.protocol))throw 0;a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=m[1]||u.hostname;el.append(a)}catch(e){el.append(document.createTextNode(m[0]))}last=re.lastIndex}el.append(document.createTextNode(text.slice(last))}
+async function copyText(text){try{await navigator.clipboard.writeText(text)}catch(e){let t=document.createElement("textarea");t.value=text;document.body.append(t);t.select();document.execCommand("copy");t.remove()}}
+function toggleFeedback(btn,type){btn.classList.toggle("active");btn.title=btn.classList.contains("active")?(type==="like"?"خوښ شو":"خوښ نه شو"):(type==="like"?"خوښول":"نه خوښول")}
+function speak(text,btn){if(!("speechSynthesis"in window)){alert("ستاسې براوزر د غږ لوستلو ملاتړ نه کوي.");return}if(speechSynthesis.speaking){speechSynthesis.cancel();btn.classList.remove("active");return}let u=new SpeechSynthesisUtterance(text);u.lang="ps-AF";u.rate=.95;u.onend=()=>btn.classList.remove("active");u.onerror=()=>btn.classList.remove("active");btn.classList.add("active");speechSynthesis.speak(u)}
+async function shareText(text){if(navigator.share){try{await navigator.share({text})}catch(e){}}else{await copyText(text);alert("متن کاپي شو؛ اوس یې شریکولی شې.")}}
+function openMessageMenu(m,i){openModal("د پیغام اختیارونه",`<button class="menu-item" id="msgCopy">▢ کاپي</button><button class="menu-item" id="msgShare">♧ شریکول</button><button class="menu-item" id="msgSpeak">◖)) غږول</button><button class="menu-item" id="msgFind">⌕ په چټ کې لټون</button>`);$("msgCopy").onclick=()=>copyText(m.content||"");$("msgShare").onclick=()=>shareText(m.content||"");$("msgSpeak").onclick=()=>{let u=new SpeechSynthesisUtterance(m.content||"");u.lang="ps-AF";speechSynthesis.speak(u)};$("msgFind").onclick=()=>findInChat(m.content||"")}
+function openChatMenu(){ $("menuOverlay").classList.remove("hidden")}
+function closeChatMenu(){ $("menuOverlay").classList.add("hidden")}
+$("moreTop").onclick=openChatMenu;$("menuOverlay").onclick=e=>{if(e.target===$("menuOverlay"))closeChatMenu()};
+$("chatMenu").onclick=async e=>{let b=e.target.closest("[data-action]");if(!b)return;let action=b.dataset.action,c=currentChat();closeChatMenu();if(!c)return;switch(action){
+case"share":await shareText(location.href+"  "+c.title);break;
+case"pin":pinned.has(c.id)?pinned.delete(c.id):pinned.add(c.id);saveSets();render();break;
+case"lock":locked.has(c.id)?locked.delete(c.id):locked.add(c.id);saveSets();render();break;
+case"project":openModal("پروژې ته زیاتول",'<p class="muted">د پروژو مدیریت به په راتلونکې نسخه کې د سرور له ملاتړ سره فعال شي.</p>');break;
+case"plugins":openModal("Plugins",'<p class="muted">د نښلول شوو Plugin خدمتونو لپاره د Backend اتصال ته اړتیا ده.</p>');break;
+case"uploads":openModal("پورته شوي فایلونه",'<p class="muted">په دې چټ کې ضمیمه شوي فایلونه دلته ښودل کېږي. د فایلونو د دایمي ساتلو لپاره Backend endpoint ته اړتیا ده.</p>');break;
+case"find":findInChat("");break;
+case"home":openModal("کورپاڼې ته زیاتول",'<p class="muted">د براوزر له مینو څخه Add to Home Screen وټاکه.</p>');break;
+case"archive":archived.add(c.id);saveSets();currentId=chats.find(x=>!archived.has(x.id))?.id||null;render();break;
+case"delete":deleteChat(c.id);break;
+}}
+function openModal(title,html){$("modalTitle").textContent=title;$("modalBody").innerHTML=html;$("modalOverlay").classList.remove("hidden")}
+function closeModal(){$("modalOverlay").classList.add("hidden")}
+$("closeModal").onclick=closeModal;$("modalOverlay").onclick=e=>{if(e.target===$("modalOverlay"))closeModal()};
+function findInChat(initial){openModal("په چټ کې لټون",'<input class="modal-input" id="findInput" placeholder="د لټون کلمه ولیکئ..." value="'+escapeHtml(initial)+'"><div class="search-results" id="findResults"></div>');let inp=$("findInput");function run(){let q=inp.value.trim().toLowerCase(),c=currentChat();$("findResults").replaceChildren();if(!q||!c)return;c.messages.forEach((m,i)=>{if((m.content||"").toLowerCase().includes(q)){let d=document.createElement("div");d.className="result-item";d.textContent=(m.content||"").slice(0,180);d.onclick=()=>{closeModal();let target=$("messages").children[i];target?.scrollIntoView({behavior:"smooth",block:"center"})};$("findResults").append(d)}})}inp.oninput=run;run()}
+function globalSearch(){openModal("د چټونو لټون",'<input class="modal-input" id="globalFind" placeholder="د خبرو نوم یا متن..."><div id="globalResults" class="search-results"></div>');$("globalFind").oninput=()=>{let q=$("globalFind").value.toLowerCase(),out=$("globalResults");out.replaceChildren();chats.filter(c=>c.title.toLowerCase().includes(q)||c.messages.some(m=>(m.content||"").toLowerCase().includes(q))).forEach(c=>{let d=document.createElement("div");d.className="result-item";d.textContent=c.title;d.onclick=()=>{closeModal();selectChat(c.id)};out.append(d)})}}
+$("searchChat").onclick=globalSearch;$("sideSearch").onclick=globalSearch;
+$("customizeNav").onclick=()=>openModal("شخصي کول",'<p class="muted">د RAAD AI بڼه او د حساب غوره‌توبونه.</p><button class="primary-btn" id="toggleTheme">روښانه / تیاره بڼه بدلول</button>');$("projectsNav").onclick=()=>openModal("پروژې",'<p class="muted">د پروژو برخه د Backend له ځانګړي ملاتړ سره فعالېږي.</p>');$("remoteNav").onclick=()=>openModal("Remote",'<p class="muted">Remote خدمت اوس له دې نسخې سره نه دی نښلول شوی.</p>');$("exploreNav").onclick=()=>openModal("سپړل",'<p class="muted">د AI وسیلې او ځانګړي مرستیالان به د خدمتونو له اتصال وروسته دلته ښکاره شي.</p>');$("imagesNav").onclick=()=>{$("fileInput").accept="image/*";$("fileInput").click()};$("libraryNav").onclick=()=>openModal("کتابتون",'<p class="muted">د فایلونو کتابتون لپاره د سرور ذخیره‌ځای ته اړتیا ده.</p>');
+$("modalBody").addEventListener("click",e=>{if(e.target.id==="logoutBtn"){if(confirm("له حسابه ووځې؟")){clearUser();closeModal();showAuth();setAuth("login")}}if(e.target.id==="themeBtn"||e.target.id==="toggleTheme"){document.body.classList.toggle("light");alert("د رنګونو تنظیم د دې نسخې په محلي حالت کې بدل شو.")}});
+$("newChat").onclick=newChat;$("newTop").onclick=newChat;$("menuBtn").onclick=()=>{$("sidebar").classList.toggle("open")};function closeSidebar(){$("sidebar").classList.remove("open")}
+$("content").addEventListener("click",e=>{if(innerWidth<=760&&!e.target.closest(".msg"))closeSidebar()});
+document.querySelectorAll(".suggestion").forEach(b=>b.onclick=()=>{$("input").value=b.dataset.prompt;resizeInput();$("input").focus()});
+function resizeInput(){let x=$("input");x.style.height="auto";x.style.height=Math.min(x.scrollHeight,190)+"px"}
+$("input").addEventListener("input",resizeInput);$("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
+$("sendBtn").onclick=sendMessage;
+async function sendMessage(){let input=$("input"),text=input.value.trim();if(!text&&!selectedFile||busy)return;if(!currentChat()){await newChat();if(!currentChat())return}let c=currentChat();if(selectedFile){text+=(text?"\n\n":"")+"[ضمیمه شوی فایل: "+selectedFile.name+"]";if(selectedFile.type==="text/plain"){try{text+="\n\n"+(await selectedFile.text()).slice(0,12000)}catch(e){}}}c.messages.push({role:"user",content:text});if(c.messages.length===1)c.title=text.slice(0,35)||"نوی چټ";input.value="";resizeInput();selectedFile=null;$("fileChip").classList.add("hidden");busy=true;$("sendBtn").disabled=true;c.messages.push({role:"assistant",content:""});render();let answer="",buffer="";
+function lineProcess(line){line=line.trim();if(!line.startsWith("data:"))return;let raw=line.slice(5).trim();if(!raw||raw==="[DONE]")return;let d=JSON.parse(raw);if(d.error)throw Error(d.error);if(typeof d.content==="string"){answer+=d.content;c.messages[c.messages.length-1].content=answer;let last=$("messages").lastElementChild?.querySelector(".msg-content");if(last){renderContent(last,answer);let cur=document.createElement("span");cur.className="typing";last.append(cur)}$("content").scrollTop=$("content").scrollHeight}}
+try{let r=await fetch(API+"/chat/stream",{method:"POST",headers:{...headers(),"Accept":"text/event-stream"},body:JSON.stringify({message:text,model:"openai/gpt-4o-mini",chat_id:c.id,history:[]})});if(r.status===401)throw Error("Login پای ته رسېدلی؛ بیا Login وکړئ");if(!r.ok){let d={};try{d=await r.json()}catch(e){}throw Error(d.detail||"د AI خدمت ستونزه")}if(!r.body)throw Error("Streaming ملاتړ نه لري");let reader=r.body.getReader(),decoder=new TextDecoder();while(true){let x=await reader.read();if(x.done)break;buffer+=decoder.decode(x.value,{stream:true});let lines=buffer.split("\n");buffer=lines.pop()||"";for(let l of lines)lineProcess(l)}buffer+=decoder.decode();if(buffer.trim())lineProcess(buffer);if(!answer)throw Error("ځواب ترلاسه نه شو")}catch(e){c.messages[c.messages.length-1].content=answer?answer+"\n\n(اړیکه پرې شوه؛ پاتې ځواب ترلاسه نه شو.)":"ستونزه: "+e.message}finally{busy=false;$("sendBtn").disabled=false;render();input.focus()}}
+$("attachBtn").onclick=()=>$("fileInput").click();$("fileInput").onchange=e=>{selectedFile=e.target.files[0]||null;if(selectedFile){$("fileName").textContent="ضمیمه: "+selectedFile.name;$("fileChip").classList.remove("hidden")}};$("removeFile").onclick=()=>{selectedFile=null;$("fileInput").value="";$("fileChip").classList.add("hidden")};
+$("voiceBtn").onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("دا براوزر د غږ ثبتولو ملاتړ نه کوي.");return}if(recognition){recognition.stop();recognition=null;$("voiceBtn").classList.remove("active");return}recognition=new SR();recognition.lang="ps-AF";recognition.interimResults=true;recognition.onresult=e=>{let s="";for(let i=e.resultIndex;i<e.results.length;i++)s+=e.results[i][0].transcript;$("input").value=s;resizeInput()};recognition.onend=()=>{$("voiceBtn").classList.remove("active");recognition=null};recognition.onerror=()=>{recognition=null;$("voiceBtn").classList.remove("active")};recognition.start();$("voiceBtn").classList.add("active")};
+/* Native mobile selection: do not cancel touch/long-press events. */
+document.addEventListener("pointerdown",e=>{let m=e.target.closest(".msg-content");if(m){activeMessage=m;return}if(!e.target.closest(".tool-btn"))activeMessage=null},true);
+window.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="a"&&activeMessage&&!["input","textarea"].includes(document.activeElement.tagName.toLowerCase())){e.preventDefault();let s=getSelection(),r=document.createRange();r.selectNodeContents(activeMessage);s.removeAllRanges();s.addRange(r)}});
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/service-worker.js").catch(console.warn));
+async function start(){try{if(!token||!user){showAuth();return}let r=await fetch(API+"/auth/me",{headers:headers()});if(!r.ok)throw Error();user=await r.json();localStorage.setItem("raad_user",JSON.stringify(user));showApp();await loadChats()}catch(e){clearUser();showAuth();setAuth("login")}}
+setAuth("login");start();
 </script>
 </body>
 </html>
