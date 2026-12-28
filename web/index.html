@@ -33,15 +33,20 @@
 }
 *{box-sizing:border-box}
 
-/* د ټول اپ د متن انتخاب بندول؛ یوازې د پیغام متن انتخابېږي */
 html,body,#app,.sidebar,.top,.composer-wrap,.welcome,.note{
   -webkit-user-select:none;
   user-select:none;
 }
-.msg-content,.msg-content *{
-  -webkit-user-select:text;
-  user-select:text;
+
+/* یوازې د پیغام متن د انتخاب وړ دی */
+.msg-content,
+.msg-content *{
+  -webkit-user-select:text!important;
+  user-select:text!important;
+  -webkit-touch-callout:default;
+  touch-action:pan-y;
 }
+
 input,textarea{
   -webkit-user-select:text;
   user-select:text;
@@ -286,13 +291,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
 /* MESSAGE */
 .msg{
   position:relative;max-width:86%;
-  padding:43px 18px 15px;
+  padding:15px 18px 12px;
   line-height:1.95;font-size:15px;
   white-space:pre-wrap;overflow-wrap:anywhere;
   border:1px solid var(--border);
   backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
   border-radius:19px;animation:messageIn .22s ease;
-  cursor:text;touch-action:pan-y;
+  touch-action:pan-y;
 }
 .msg.active-selection{
   border-color:#60cdff85;
@@ -306,22 +311,60 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   align-self:flex-end;background:rgba(255,255,255,.065);
   border-bottom-right-radius:6px;
 }
-.msg-content{white-space:pre-wrap;overflow-wrap:anywhere}
-
-/* COPY BUTTON */
-.msg-copy{
-  position:absolute;top:8px;left:9px;z-index:2;
-  min-width:54px;padding:6px 10px;
-  border:1px solid #60cdff38;border-radius:8px;
-  background:rgba(31,54,78,.92);
-  color:#aee7ff;font-size:11px;font-weight:700;
-  -webkit-user-select:none;user-select:none;
-  transition:.2s;
+.msg-content{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  min-width:0;
+  -webkit-user-select:text!important;
+  user-select:text!important;
+  -webkit-touch-callout:default;
+  cursor:text;
 }
-.msg-copy:active{background:#287db8;color:white}
-.msg-copy.copied{
-  color:#8af0bd;border-color:#54d99b77;
+
+/* MESSAGE TOOLBAR - COPY + SPEAKER */
+.msg-toolbar{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid rgba(255,255,255,.09);
+  -webkit-user-select:none;
+  user-select:none;
+}
+.msg-tool{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:34px;
+  padding:7px 12px;
+  border:1px solid #60cdff38;
+  border-radius:9px;
+  background:rgba(31,54,78,.72);
+  color:#aee7ff;
+  font-size:12px;
+  font-weight:700;
+  transition:background .2s,border-color .2s,transform .15s;
+  -webkit-user-select:none;
+  user-select:none;
+  touch-action:manipulation;
+}
+.msg-tool:hover{
+  background:#60cdff20;
+  border-color:#60cdff75;
+}
+.msg-tool:active{transform:scale(.96)}
+.msg-tool.copied{
+  color:#8af0bd;
+  border-color:#54d99b77;
   background:#1a604733;
+}
+.msg-tool.speaking{
+  color:#ffcf8a;
+  border-color:#ffbf5b77;
+  background:#76501f44;
 }
 
 /* LINKS */
@@ -430,12 +473,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   .top .logo{font-size:21px}
   .welcome h1{font-size:28px}
   .welcome p{font-size:14px}
-  .msg{max-width:94%;font-size:14px;padding:41px 15px 13px}
-  .content{padding:19px 12px}
+  .msg{max-width:94%;font-size:14px;padding:13px 13px 11px}
+  .msg-content{line-height:1.9}
+  .msg-toolbar{gap:7px;margin-top:10px;padding-top:9px}
+  .msg-tool{min-height:38px;padding:8px 12px;font-size:12px}
+  .content{padding:19px 10px}
   .composer-wrap{padding-left:10px;padding-right:10px}
   .composer{border-radius:12px;padding:8px}
   .composer:focus-within{border-radius:7px}
-  #input{font-size:15px;max-height:220px}
+  #input{font-size:16px;max-height:180px}
   .send{width:41px;height:41px;border-radius:9px}
   .auth-card{padding:25px}
   .splash-logo{width:100px;height:100px}
@@ -445,6 +491,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   .welcome h1{font-size:24px}
   .msg{max-width:97%}
   .auth-card{padding:21px}
+  .msg-tool{padding:7px 9px}
 }
 @media(display-mode:standalone){.top{min-height:59px}}
 @media(prefers-reduced-motion:reduce){
@@ -458,7 +505,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
 
 <body>
 
-<!-- SPLASH: اصلي اپ لوګو -->
 <div class="splash-screen" id="splashScreen" aria-label="RAAD AI loading">
   <div class="splash-glow"></div>
   <div class="splash-content">
@@ -577,6 +623,7 @@ let busy=false;
 let authMode="register";
 let deferredInstall=null;
 let activeMessageElement=null;
+let speakingButton=null;
 
 const $=id=>document.getElementById(id);
 
@@ -606,6 +653,7 @@ function saveUser(data){
 }
 
 function clearUser(){
+  stopSpeaking();
   token="";
   user=null;
   chats=[];
@@ -810,10 +858,14 @@ async function copyMessage(button,getText){
       const temporary=document.createElement("textarea");
       temporary.value=text;
       temporary.setAttribute("readonly","");
+      temporary.setAttribute("aria-hidden","true");
       temporary.style.position="fixed";
+      temporary.style.top="0";
+      temporary.style.left="-9999px";
       temporary.style.opacity="0";
       temporary.style.pointerEvents="none";
       document.body.appendChild(temporary);
+      temporary.focus();
       temporary.select();
       temporary.setSelectionRange(0,temporary.value.length);
       const copied=document.execCommand("copy");
@@ -822,7 +874,7 @@ async function copyMessage(button,getText){
     }
 
     const oldText=button.textContent;
-    button.textContent="کاپي شو";
+    button.textContent="✓ کاپي شو";
     button.classList.add("copied");
     setTimeout(()=>{
       if(button.isConnected){
@@ -839,30 +891,99 @@ async function copyMessage(button,getText){
   }
 }
 
+/* READ ALOUD */
+function stopSpeaking(){
+  if("speechSynthesis" in window){
+    window.speechSynthesis.cancel();
+  }
+
+  if(speakingButton&&speakingButton.isConnected){
+    speakingButton.classList.remove("speaking");
+    speakingButton.textContent="🔊 غږول";
+  }
+
+  speakingButton=null;
+}
+
+function speakMessage(button,getText){
+  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
+    alert("ستاسې براوزر د غږ لوستلو ملاتړ نه کوي.");
+    return;
+  }
+
+  if(speakingButton===button){
+    stopSpeaking();
+    return;
+  }
+
+  stopSpeaking();
+
+  const text=typeof getText==="function"?getText():String(getText||"");
+  if(!text.trim())return;
+
+  const utterance=new SpeechSynthesisUtterance(text);
+
+  /* د پښتو ژبې غږ؛ که وسیله یې ونه لري، خپل موجود غږ کاروي */
+  utterance.lang="ps-AF";
+  utterance.rate=0.92;
+  utterance.pitch=1;
+  utterance.volume=1;
+
+  speakingButton=button;
+  button.classList.add("speaking");
+  button.textContent="■ غږ بند کړه";
+
+  utterance.onend=()=>{
+    if(speakingButton===button){
+      button.classList.remove("speaking");
+      button.textContent="🔊 غږول";
+      speakingButton=null;
+    }
+  };
+
+  utterance.onerror=()=>{
+    if(speakingButton===button){
+      button.classList.remove("speaking");
+      button.textContent="🔊 غږول";
+      speakingButton=null;
+    }
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
 /* MESSAGE SELECTION */
 function setActiveMessage(element){
   if(activeMessageElement&&activeMessageElement!==element){
     activeMessageElement.classList.remove("active-selection");
   }
+
   activeMessageElement=element||null;
+
   if(activeMessageElement){
     activeMessageElement.classList.add("active-selection");
   }
 }
 
-/* د پیغام لمس هماغه پیغام فعالوي */
+/*
+  د پیغام لمس یوازې هماغه پیغام فعالوي.
+  دلته preventDefault نه کاروو، ځکه په موبایل کې
+  د Long Press اصلي Text Selection باید کار وکړي.
+*/
 document.addEventListener("pointerdown",event=>{
   const message=event.target.closest(".msg");
+
   if(message){
     setActiveMessage(message);
     return;
   }
-  if(event.target.closest("#app")){
+
+  if(event.target.closest("#app")&&!event.target.closest(".msg-toolbar")){
     setActiveMessage(null);
   }
 },true);
 
-/* Ctrl+A / Cmd+A */
+/* Ctrl+A / Cmd+A - یوازې فعال پیغام */
 window.addEventListener("keydown",event=>{
   const isSelectAll=
     (event.ctrlKey||event.metaKey)&&
@@ -887,6 +1008,7 @@ window.addEventListener("keydown",event=>{
     event.stopPropagation();
 
     const content=activeMessageElement.querySelector(".msg-content");
+
     if(content){
       const selection=window.getSelection();
       const range=document.createRange();
@@ -923,6 +1045,7 @@ async function newChat(){
     chats.unshift(chat);
     currentId=chat.id;
     setActiveMessage(null);
+    stopSpeaking();
     render();
     $("sidebar").classList.remove("open");
     $("input").focus();
@@ -934,6 +1057,8 @@ async function newChat(){
 /* SELECT CHAT */
 async function selectChat(id){
   if(busy)return;
+
+  stopSpeaking();
   currentId=id;
   setActiveMessage(null);
   render();
@@ -1012,6 +1137,7 @@ async function deleteChat(id){
     if(currentId===id){
       currentId=null;
       setActiveMessage(null);
+      stopSpeaking();
       render();
       if(chats.length)await selectChat(chats[0].id);
     }else{
@@ -1079,21 +1205,38 @@ function render(){
       div.className="msg "+(message.role==="user"?"user":"ai");
       div.tabIndex=-1;
 
+      const content=document.createElement("div");
+      content.className="msg-content";
+      renderMessageContent(content,message.content||"");
+
+      /* د پیغام لاندې د تڼیو جلا Toolbar */
+      const toolbar=document.createElement("div");
+      toolbar.className="msg-toolbar";
+
+      /* COPY */
       const copy=document.createElement("button");
       copy.type="button";
-      copy.className="msg-copy";
-      copy.textContent="کاپي";
+      copy.className="msg-tool";
+      copy.textContent="▣ کاپي";
       copy.setAttribute("aria-label","Copy message");
       copy.addEventListener("click",event=>{
         event.stopPropagation();
         copyMessage(copy,()=>message.content||"");
       });
 
-      const content=document.createElement("div");
-      content.className="msg-content";
-      renderMessageContent(content,message.content||"");
+      /* SPEAKER */
+      const speaker=document.createElement("button");
+      speaker.type="button";
+      speaker.className="msg-tool";
+      speaker.textContent="🔊 غږول";
+      speaker.setAttribute("aria-label","Read message aloud");
+      speaker.addEventListener("click",event=>{
+        event.stopPropagation();
+        speakMessage(speaker,()=>message.content||"");
+      });
 
-      div.append(copy,content);
+      toolbar.append(copy,speaker);
+      div.append(content,toolbar);
       box.appendChild(div);
     });
   }
@@ -1147,14 +1290,19 @@ async function sendMessage(){
       assistantMessage.content=fullAnswer;
 
       const assistantDiv=$("messages").lastElementChild;
+
       if(assistantDiv){
         const content=assistantDiv.querySelector(".msg-content");
-        if(content)renderMessageContent(content,fullAnswer);
 
-        const cursor=document.createElement("span");
-        cursor.className="typing-cursor";
-        if(content)content.appendChild(cursor);
+        if(content){
+          renderMessageContent(content,fullAnswer);
+
+          const cursor=document.createElement("span");
+          cursor.className="typing-cursor";
+          content.appendChild(cursor);
+        }
       }
+
       $("content").scrollTop=$("content").scrollHeight;
     }
   }
