@@ -18,6 +18,22 @@ WEB_SEARCH_TOOLS = [
     }
 ]
 
+SEARCH_GUIDANCE = """
+د تازه او وخت پورې تړلو پوښتنو لپاره Web Search وکاروه.
+
+د خبرونو او معلوماتو په وړاندې کولو کې دا اصول مراعت کړه:
+
+1. یوازې هغه معلومات وړاندې کړه چې د پلټنې له پایلو ملاتړ ولري.
+2. د خبر د عمومي پاڼې پر ځای د اصلي مقالې مستقیم لینک وکاروه.
+3. د هر خبر د خپرېدو نېټه یوازې هغه وخت ولیکه چې سرچینه یې تاییدوي.
+4. که نېټه نه وي معلومه، ولیکه: نېټه نه ده تایید شوې.
+5. هېڅکله سرچینه، لینک، خبر یا نېټه له ځانه مه جوړوه.
+6. که سرچینې سره اختلاف ولري، اختلاف واضح کړه.
+7. ځواب په روانه پښتو ولیکه.
+8. د خبرونو په پای کې د سرچینو لینکونه هم ورکړه.
+9. که Web Search پایلې ترلاسه نه شوې، په ښکاره ووایه.
+"""
+
 
 def get_headers():
     api_key = os.getenv("OPENROUTER_API_KEY", "")
@@ -33,21 +49,55 @@ def get_headers():
     }
 
 
+def add_search_guidance(messages):
+    updated = [dict(message) for message in messages]
+
+    for message in updated:
+        if message.get("role") == "system":
+            content = message.get("content", "")
+
+            if isinstance(content, str):
+                message["content"] = (
+                    content + "\n\n" + SEARCH_GUIDANCE
+                )
+            return updated
+
+    updated.insert(0, {
+        "role": "system",
+        "content": SEARCH_GUIDANCE
+    })
+
+    return updated
+
+
 def extract_sources(annotations):
     sources = []
     seen = set()
 
     for annotation in annotations or []:
+        if not isinstance(annotation, dict):
+            continue
+
         if annotation.get("type") != "url_citation":
             continue
 
         citation = annotation.get("url_citation", annotation)
 
-        url = citation.get("url")
-        title = citation.get("title") or url
-
-        if not url or url in seen:
+        if not isinstance(citation, dict):
             continue
+
+        url = citation.get("url")
+
+        if not isinstance(url, str):
+            continue
+
+        if not url.startswith(("https://", "http://")):
+            continue
+
+        if url in seen:
+            continue
+
+        title = citation.get("title") or url
 
         seen.add(url)
 
@@ -63,7 +113,7 @@ def format_sources(sources):
     if not sources:
         return ""
 
-    result = "\n\n**سرچینې:**\n"
+    result = "\n\n**د Web Search تایید شوې سرچینې:**\n"
 
     for index, source in enumerate(sources, 1):
         result += (
@@ -80,7 +130,7 @@ async def ask_ai(messages: list, model: str):
 
     payload = {
         "model": model,
-        "messages": messages,
+        "messages": add_search_guidance(messages),
         "temperature": 0.7,
         "max_tokens": 2048,
         "tools": WEB_SEARCH_TOOLS
@@ -125,7 +175,7 @@ async def ask_ai_stream(messages: list, model: str):
 
     payload = {
         "model": model,
-        "messages": messages,
+        "messages": add_search_guidance(messages),
         "temperature": 0.7,
         "max_tokens": 2048,
         "stream": True,
@@ -170,12 +220,26 @@ async def ask_ai_stream(messages: list, model: str):
                     choice = choices[0]
                     delta = choice.get("delta", {})
 
-                    content = delta.get("content")
+                    annotations = []
 
-                    annotations = delta.get("annotations", [])
+                    annotations.extend(
+                        delta.get("annotations", []) or []
+                    )
+
+                    annotations.extend(
+                        choice.get("annotations", []) or []
+                    )
+
+                    message = choice.get("message", {})
+
+                    annotations.extend(
+                        message.get("annotations", []) or []
+                    )
 
                     for source in extract_sources(annotations):
                         sources[source["url"]] = source
+
+                    content = delta.get("content")
 
                     if isinstance(content, str) and content:
                         yield content
