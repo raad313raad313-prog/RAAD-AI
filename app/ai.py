@@ -1,14 +1,23 @@
 
 import os
 import json
+import asyncio
+import logging
 import httpx
+
+from datetime import datetime, timezone
+
+from app.news_collector import collect_news
 
 
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
 
-# ==========================================
+logger = logging.getLogger("raad_ai.ai")
+
+
+# =========================================================
 # RAAD AI - SERVER TOOLS
-# ==========================================
+# =========================================================
 
 WEB_TOOLS = [
     {
@@ -38,9 +47,9 @@ WEB_TOOLS = [
 ]
 
 
-# ==========================================
+# =========================================================
 # SYSTEM GUIDANCE
-# ==========================================
+# =========================================================
 
 SEARCH_GUIDANCE = """
 ته د RAAD AI پرمختللی هوښیار مرستیال یې.
@@ -48,45 +57,51 @@ SEARCH_GUIDANCE = """
 ژبه او چلند:
 1. د کارونکي په ژبه ځواب ورکړه.
 2. پښتو ساده، روانه او طبیعي وساته.
-3. مستقیم ځواب ورکړه؛ غیر ضروري اوږدې مقدمې مه لیکه.
+3. مستقیم ځواب ورکړه.
 4. جعلي معلومات، سرچینې، لینکونه او نېټې مه جوړوه.
 5. که په یوه خبره ډاډه نه یې، په ښکاره یې ووایه.
 
 د انټرنېټ لټون:
-1. د تازه خبرونو، اوسنیو پېښو، قیمتونو، قوانینو او تازه معلوماتو لپاره
-   حتماً Web Search وکاروه.
+1. د تازه خبرونو، اوسنیو پېښو، قیمتونو، قوانینو او تازه معلوماتو لپاره Web Search وکاروه.
 2. د عمومي او ثابتو معلوماتو لپاره بې ضرورته لټون مه کوه.
-3. د خبرونو په لټون کې یوازې د یوه سایټ پر پایلو تکیه مه کوه.
-4. د امکان په صورت کې لږ تر لږه دوه خپلواکې سرچینې پرتله کړه.
-5. د اصلي خبري ادارو او رسمي ویبپاڼو سرچینو ته لومړیتوب ورکړه.
-6. د خبرونو د آرشیف او کورپاڼې پر ځای د ځانګړې مقالې لینک پیدا کړه.
-7. د مقالې د لوستلو لپاره Web Fetch وکاروه.
-8. د سرچینې سرلیک، محتوا او URL باید له خبر سره برابر وي.
-9. د سرچینې لینک هېڅکله له ځانه مه جوړوه.
-10. که مستقیم لینک نه وي، عمومي لینک د مقالې په نوم مه وړاندې کوه.
+3. د خبرونو په لټون کې څو خپلواکې سرچینې پرتله کړه.
+4. رسمي او باوري خبري سرچینو ته لومړیتوب ورکړه.
+5. د ځانګړې مقالې لینک پیدا کړه، نه یوازې د ویبپاڼې کورپاڼه.
+6. د مقالې د لوستلو لپاره Web Fetch وکاروه.
+7. د سرچینې سرلیک، محتوا او URL باید له خبر سره برابر وي.
+8. هېڅکله لینک له ځانه مه جوړوه.
 
 د نېټو تایید:
 1. د اوسني وخت لپاره Datetime وکاروه.
-2. د مقالې د خپرېدو نېټه د هغې له محتوا یا رسمي معلوماتو تایید کړه.
+2. د مقالې د خپرېدو نېټه تایید کړه.
 3. د پېښې نېټه او د مقالې د خپرېدو نېټه سره مه ګډوه.
-4. د زاړه خبر د نوي خبر په توګه وړاندې کولو څخه ډډه وکړه.
-5. که نېټه نه وي معلومه، ولیکه: نېټه نه ده تایید شوې.
-6. که سرچینې د نېټې یا پېښې په اړه اختلاف ولري، اختلاف بیان کړه.
+4. زوړ خبر د نوي خبر په توګه مه وړاندې کوه.
+5. که نېټه معلومه نه وي، ولیکه: نېټه نه ده تایید شوې.
+6. که سرچینې اختلاف ولري، اختلاف بیان کړه.
 
 د سرچینو اصول:
-1. هره مهمه ادعا باید له اړوندې سرچینې سره تړلې وي.
-2. یوازې هغه سرچینې وړاندې کړه چې واقعاً دې ترلاسه کړې وي.
-3. د سرچینې سرلیک او URL مه بدلوه.
+1. مهمې ادعاوې له اړوندو سرچینو سره وتړه.
+2. یوازې ترلاسه شوې سرچینې وړاندې کړه.
+3. د سرچینې اصلي سرلیک او URL مه بدلوه.
 4. تکراري لینکونه مه وړاندې کوه.
-5. که سرچینې د خبر ملاتړ نه کوي، هغه خبر تایید شوی مه ګڼئ.
-6. که سرچینې پیدا نه شوې، په ښکاره ووایه چې معلومات دې ونه شو تاییدولای.
-7. هېڅکله د سرچینو د شتون ادعا مه کوه، که سرچینې نه وي ترلاسه شوې.
+5. د سرچینو د ملاتړ پرته خبر تایید شوی مه ګڼئ.
+6. که معلومات تایید نه شي، په ښکاره یې ووایه.
+
+د RSS خبرونو اصول:
+1. د سیسټم له خوا درکړل شوي RSS خبرونه د خبرونو د راټولولو سرچینې دي.
+2. RSS خبر یوازې د سرلیک له مخې قطعي حقیقت مه ګڼئ.
+3. د مهمو خبرونو لپاره Web Search او Web Fetch هم وکاروه.
+4. د RSS او ویب لټون سرچینې سره پرتله کړه.
+5. که RSS خبر زوړ وي، د نن ورځې خبر یې مه بولئ.
+6. د RSS خبر اصلي URL هماغسې وساته.
+7. که د RSS خبر لینک د Google News وي، هغه د اصلي خپرونکي لینک مه معرفي کوه.
+8. که مستقیم لینک نه وي، په ښکاره یې ووایه.
 
 د ځواب جوړښت:
 - لومړی مستقیم ځواب.
 - بیا مهم جزئیات.
-- د اړوندو خبرونو نېټې.
-- په پای کې د ترلاسه شویو سرچینو لینکونه.
+- د خبرونو اړوندې نېټې.
+- په پای کې ترلاسه شوې سرچینې.
 
 مهم:
 د لټون پایلې د حقیقت قطعي ثبوت نه دي.
@@ -94,13 +109,206 @@ SEARCH_GUIDANCE = """
 """
 
 
-# ==========================================
+# =========================================================
+# NEWS INTENT DETECTION
+# =========================================================
+
+NEWS_KEYWORDS = [
+    "خبر",
+    "خبرونه",
+    "نني خبرونه",
+    "ننني خبرونه",
+    "تازه خبرونه",
+    "وروستي خبرونه",
+    "د افغانستان خبرونه",
+    "افغانستان کې څه",
+    "نړۍ کې څه",
+    "اوسني خبرونه",
+    "breaking news",
+    "latest news",
+    "today's news",
+    "today news",
+    "afghanistan news",
+    "world news",
+    "current news",
+    "latest headlines",
+    "news today",
+    "خبرهای امروز",
+    "اخبار افغانستان",
+    "آخرین اخبار",
+]
+
+
+def is_news_request(messages):
+    """
+    Detect explicit news requests without triggering RSS
+    collection for ordinary questions.
+    """
+
+    if not messages:
+        return False
+
+    last_user_message = ""
+
+    for message in reversed(messages):
+        if message.get("role") == "user":
+            content = message.get("content", "")
+
+            if isinstance(content, str):
+                last_user_message = content.lower()
+
+            break
+
+    if not last_user_message:
+        return False
+
+    return any(
+        keyword.lower() in last_user_message
+        for keyword in NEWS_KEYWORDS
+    )
+
+
+# =========================================================
+# RSS NEWS CONTEXT
+# =========================================================
+
+def build_news_context(result):
+    """
+    Convert collected RSS articles into a compact,
+    source-preserving context for the AI.
+    """
+
+    articles = result.get("articles", [])
+
+    if not articles:
+        return (
+            "د RSS خبرونو راټولولو سیستم اوس مهال "
+            "د کار وړ خبرونه ترلاسه نه کړل. "
+            "د تازه خبرونو لپاره Web Search وکاروه."
+        )
+
+    selected = []
+
+    # Afghanistan-related articles first.
+    afghan_articles = [
+        item for item in articles
+        if item.get("is_afghanistan_related")
+    ]
+
+    international_articles = [
+        item for item in articles
+        if not item.get("is_afghanistan_related")
+    ]
+
+    selected.extend(afghan_articles[:20])
+    selected.extend(international_articles[:8])
+
+    lines = [
+        "د RAAD AI د RSS خبرونو تازه معلومات:",
+        f"د راټولولو وخت: {result.get('collected_at', 'نامعلوم')}",
+        f"ټول ترلاسه شوي خبرونه: {result.get('total', 0)}",
+        "",
+        "دا خبرونه د RSS له سرچینو ترلاسه شوي؛ "
+        "مهم خبرونه باید د Web Search له لارې هم تایید شي.",
+        ""
+    ]
+
+    for index, article in enumerate(selected, 1):
+
+        title = article.get("title", "").strip()
+        description = article.get("description", "").strip()
+        source = article.get("source_name", "نامعلومه سرچینه")
+        published = article.get("published_at") or "نېټه نه ده تایید شوې"
+        url = article.get("url", "")
+        resolution = article.get("link_resolution", "")
+
+        if not title or not url:
+            continue
+
+        lines.extend([
+            f"{index}. {title}",
+            f"سرچینه: {source}",
+            f"د خپرېدو وخت: {published}",
+        ])
+
+        if description:
+            lines.append(f"لنډ معلومات: {description[:600]}")
+
+        lines.append(f"لینک: {url}")
+
+        if resolution == "unresolved":
+            lines.append(
+                "یادونه: دا لینک د Google News دی؛ "
+                "اصلي مقالې ته مستقیم لینک نه دی تایید شوی."
+            )
+
+        lines.append("")
+
+    return "\n".join(lines)
+
+
+async def get_news_context():
+    """
+    Run the synchronous RSS collector without blocking
+    the asynchronous API request.
+    """
+
+    try:
+        result = await asyncio.to_thread(
+            collect_news,
+            limit_per_source=5
+        )
+
+        return build_news_context(result)
+
+    except Exception as error:
+        logger.exception("RSS news collection failed: %s", error)
+
+        return (
+            "د RSS خبرونو سیستم په دې غوښتنه کې ناکام شو. "
+            "د تازه خبرونو لپاره Web Search وکاروه. "
+            "د RSS د ناکامۍ له امله د خبرونو شتون مه اټکلوه."
+        )
+
+
+async def prepare_ai_messages(messages):
+    """
+    Add search instructions and RSS news context
+    only when the user explicitly requests news.
+    """
+
+    updated = add_search_guidance(messages)
+
+    if not is_news_request(updated):
+        return updated
+
+    news_context = await get_news_context()
+
+    updated.insert(1, {
+        "role": "system",
+        "content": (
+            "د خبرونو لپاره لاندې RSS معلومات هم په پام کې ونیسه.\n\n"
+            + news_context
+            + "\n\n"
+            "د دې معلوماتو مهم خبرونه د Web Search او Web Fetch "
+            "له لارې تایید کړه. که تایید نه شي، د تایید نه شتون "
+            "په ښکاره بیان کړه."
+        )
+    })
+
+    return updated
+
+
+# =========================================================
 # HEADERS
-# ==========================================
+# =========================================================
 
 def get_headers():
 
-    api_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    api_key = os.getenv(
+        "OPENROUTER_API_KEY",
+        ""
+    ).strip()
 
     if not api_key:
         raise ValueError("OPENROUTER_API_KEY is missing")
@@ -113,13 +321,16 @@ def get_headers():
     }
 
 
-# ==========================================
+# =========================================================
 # SYSTEM MESSAGE
-# ==========================================
+# =========================================================
 
 def add_search_guidance(messages):
 
-    updated = [dict(message) for message in messages]
+    updated = [
+        dict(message)
+        for message in messages
+    ]
 
     for message in updated:
 
@@ -144,9 +355,9 @@ def add_search_guidance(messages):
     return updated
 
 
-# ==========================================
+# =========================================================
 # CONTENT EXTRACTION
-# ==========================================
+# =========================================================
 
 def extract_content(content):
 
@@ -176,9 +387,9 @@ def extract_content(content):
     return ""
 
 
-# ==========================================
+# =========================================================
 # SOURCE EXTRACTION
-# ==========================================
+# =========================================================
 
 def extract_sources(annotations):
 
@@ -193,7 +404,10 @@ def extract_sources(annotations):
         if annotation.get("type") != "url_citation":
             continue
 
-        citation = annotation.get("url_citation", annotation)
+        citation = annotation.get(
+            "url_citation",
+            annotation
+        )
 
         if not isinstance(citation, dict):
             continue
@@ -226,9 +440,9 @@ def extract_sources(annotations):
     return sources
 
 
-# ==========================================
+# =========================================================
 # SOURCE FORMATTING
-# ==========================================
+# =========================================================
 
 def format_sources(sources):
 
@@ -247,9 +461,9 @@ def format_sources(sources):
     return result
 
 
-# ==========================================
+# =========================================================
 # API ERROR HANDLING
-# ==========================================
+# =========================================================
 
 def raise_api_error(response):
 
@@ -275,9 +489,9 @@ def raise_api_error(response):
     raise RuntimeError(str(message))
 
 
-# ==========================================
+# =========================================================
 # REQUEST PAYLOAD
-# ==========================================
+# =========================================================
 
 def build_payload(messages, model, stream=False):
 
@@ -286,7 +500,7 @@ def build_payload(messages, model, stream=False):
 
     return {
         "model": model,
-        "messages": add_search_guidance(messages),
+        "messages": messages,
         "temperature": 0.3,
         "max_tokens": 3000,
         "tools": WEB_TOOLS,
@@ -295,13 +509,18 @@ def build_payload(messages, model, stream=False):
     }
 
 
-# ==========================================
+# =========================================================
 # NORMAL AI RESPONSE
-# ==========================================
+# =========================================================
 
 async def ask_ai(messages: list, model: str):
 
-    payload = build_payload(messages, model)
+    prepared_messages = await prepare_ai_messages(messages)
+
+    payload = build_payload(
+        prepared_messages,
+        model
+    )
 
     async with httpx.AsyncClient(timeout=180) as client:
 
@@ -337,14 +556,16 @@ async def ask_ai(messages: list, model: str):
         return answer + format_sources(sources)
 
 
-# ==========================================
+# =========================================================
 # STREAMING AI RESPONSE
-# ==========================================
+# =========================================================
 
 async def ask_ai_stream(messages: list, model: str):
 
+    prepared_messages = await prepare_ai_messages(messages)
+
     payload = build_payload(
-        messages,
+        prepared_messages,
         model,
         stream=True
     )
@@ -399,7 +620,6 @@ async def ask_ai_stream(messages: list, model: str):
                     continue
 
                 if "error" in chunk:
-
                     stream_error = chunk["error"]
                     continue
 
@@ -429,7 +649,6 @@ async def ask_ai_stream(messages: list, model: str):
                 )
 
                 for source in extract_sources(annotations):
-
                     sources[source["url"]] = source
 
                 content = delta.get("content")
@@ -442,14 +661,16 @@ async def ask_ai_stream(messages: list, model: str):
     if stream_error:
 
         if isinstance(stream_error, dict):
-            detail = stream_error.get("message", "Streaming failed")
+            detail = stream_error.get(
+                "message",
+                "Streaming failed"
+            )
         else:
             detail = str(stream_error)
 
         raise RuntimeError(detail)
 
     if sources:
-
         yield format_sources(
             list(sources.values())
         )
