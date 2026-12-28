@@ -1,16 +1,22 @@
 
 """
 RAAD AI - Central News Sources Registry
-25 news sources: Afghan, regional, international and official.
+28 Afghan, regional, international and official news sources.
+
 Enabled sources are eligible for RSS collection.
-Some feeds use Google News RSS when publishers do not offer
-a confirmed public RSS endpoint.
+Google News RSS is used where a confirmed direct RSS feed
+is unavailable.
+
+Feed status describes the connection method, not a guarantee
+that the feed is currently responding.
 """
 
 NEWS_SOURCES = [
+
     # =================================================
     # AFGHANISTAN - DIRECT RSS
     # =================================================
+
     {
         "id": "tolonews",
         "name": "TOLOnews",
@@ -52,19 +58,60 @@ NEWS_SOURCES = [
         "feed_status": "needs_live_test",
     },
     {
-        "id": "etilaatroz",
-        "name": "Etilaatroz",
-        "website": "https://8am.media/",
-        "feed_url": "https://8am.media/feed/",
-        "languages": ["fa", "ps"],
+        "id": "amu_tv",
+        "name": "Amu TV",
+        "website": "https://amu.tv/",
+        "feed_url": "https://amu.tv/feed/",
+        "languages": ["en", "ps", "fa"],
         "region": "Afghanistan",
         "enabled": True,
-        "feed_status": "needs_live_test",
+        "feed_status": "discovered_needs_live_test",
     },
 
     # =================================================
     # AFGHANISTAN - GOOGLE NEWS RSS
     # =================================================
+
+    {
+        "id": "etilaatroz",
+        "name": "Etilaatroz",
+        "website": "https://www.etilaatroz.com/",
+        "feed_url": "https://news.google.com/rss/search?q=site%3Aetilaatroz.com&hl=fa&gl=AF&ceid=AF%3Afa",
+        "languages": ["fa", "ps"],
+        "region": "Afghanistan",
+        "enabled": True,
+        "feed_status": "aggregated_needs_live_test",
+    },
+    {
+        "id": "hasht_e_subh",
+        "name": "Hasht-e Subh",
+        "website": "https://8am.media/",
+        "feed_url": "https://news.google.com/rss/search?q=site%3A8am.media&hl=fa&gl=AF&ceid=AF%3Afa",
+        "languages": ["fa", "ps", "en"],
+        "region": "Afghanistan",
+        "enabled": True,
+        "feed_status": "aggregated_needs_live_test",
+    },
+    {
+        "id": "afghanistan_international",
+        "name": "Afghanistan International",
+        "website": "https://www.afintl.com/",
+        "feed_url": "https://news.google.com/rss/search?q=site%3Aafintl.com+Afghanistan&hl=en-US&gl=US&ceid=US%3Aen",
+        "languages": ["ps", "fa", "en"],
+        "region": "Afghanistan",
+        "enabled": True,
+        "feed_status": "aggregated_needs_live_test",
+    },
+    {
+        "id": "kabulnow",
+        "name": "KabulNow",
+        "website": "https://kabulnow.com/",
+        "feed_url": "https://news.google.com/rss/search?q=site%3Akabulnow.com&hl=en-US&gl=US&ceid=US%3Aen",
+        "languages": ["en", "fa"],
+        "region": "Afghanistan",
+        "enabled": True,
+        "feed_status": "aggregated_needs_live_test",
+    },
     {
         "id": "bbc_pashto",
         "name": "BBC Pashto",
@@ -73,7 +120,7 @@ NEWS_SOURCES = [
         "languages": ["ps"],
         "region": "Afghanistan",
         "enabled": True,
-        "feed_status": "aggregated_needs_test",
+        "feed_status": "aggregated_needs_live_test",
     },
     {
         "id": "voa_pashto",
@@ -83,7 +130,7 @@ NEWS_SOURCES = [
         "languages": ["ps"],
         "region": "Afghanistan",
         "enabled": True,
-        "feed_status": "aggregated_needs_test",
+        "feed_status": "aggregated_needs_live_test",
     },
     {
         "id": "voa_dari",
@@ -93,7 +140,7 @@ NEWS_SOURCES = [
         "languages": ["fa"],
         "region": "Afghanistan",
         "enabled": True,
-        "feed_status": "aggregated_needs_test",
+        "feed_status": "aggregated_needs_live_test",
     },
     {
         "id": "radio_azadi",
@@ -103,22 +150,13 @@ NEWS_SOURCES = [
         "languages": ["ps", "fa"],
         "region": "Afghanistan",
         "enabled": True,
-        "feed_status": "aggregated_needs_test",
+        "feed_status": "aggregated_needs_live_test",
     },
 
     # =================================================
-    # AFGHANISTAN - PENDING DIRECT CONNECTION
+    # AFGHANISTAN - PENDING CONNECTION
     # =================================================
-    {
-        "id": "afghanistan_international",
-        "name": "Afghanistan International",
-        "website": "https://www.afintl.com/",
-        "feed_url": None,
-        "languages": ["ps", "fa"],
-        "region": "Afghanistan",
-        "enabled": False,
-        "feed_status": "needs_connection",
-    },
+
     {
         "id": "shamshad",
         "name": "Shamshad TV",
@@ -129,40 +167,11 @@ NEWS_SOURCES = [
         "enabled": False,
         "feed_status": "needs_connection",
     },
-    {
-        "id": "amu_tv",
-        "name": "Amu TV",
-        "website": "https://amu.tv/",
-        "feed_url": None,
-        "languages": ["ps", "fa", "en"],
-        "region": "Afghanistan",
-        "enabled": False,
-        "feed_status": "needs_connection",
-    },
-    {
-        "id": "hasht_e_subh",
-        "name": "Hasht-e Subh",
-        "website": "https://8am.media/",
-        "feed_url": None,
-        "languages": ["fa", "ps"],
-        "region": "Afghanistan",
-        "enabled": False,
-        "feed_status": "needs_connection",
-    },
-    {
-        "id": "kabulnow",
-        "name": "KabulNow",
-        "website": "https://kabulnow.com/",
-        "feed_url": None,
-        "languages": ["en", "fa"],
-        "region": "Afghanistan",
-        "enabled": False,
-        "feed_status": "needs_connection",
-    },
 
     # =================================================
     # INTERNATIONAL NEWS AGENCIES
     # =================================================
+
     {
         "id": "reuters",
         "name": "Reuters",
@@ -171,7 +180,7 @@ NEWS_SOURCES = [
         "languages": ["en"],
         "region": "International",
         "enabled": True,
-        "feed_status": "aggregated_needs_test",
+        "feed_status": "aggregated_needs_live_test",
     },
     {
         "id": "associated_press",
@@ -181,7 +190,7 @@ NEWS_SOURCES = [
         "languages": ["en"],
         "region": "International",
         "enabled": True,
-        "feed_status": "aggregated_needs_test",
+        "feed_status": "aggregated_needs_live_test",
     },
     {
         "id": "afp",
@@ -191,12 +200,13 @@ NEWS_SOURCES = [
         "languages": ["en", "fr"],
         "region": "International",
         "enabled": True,
-        "feed_status": "aggregated_needs_test",
+        "feed_status": "aggregated_needs_live_test",
     },
 
     # =================================================
     # INTERNATIONAL BROADCASTERS - DIRECT RSS
     # =================================================
+
     {
         "id": "bbc_world",
         "name": "BBC News World",
@@ -281,6 +291,7 @@ NEWS_SOURCES = [
     # =================================================
     # OFFICIAL INTERNATIONAL ORGANIZATIONS - PENDING
     # =================================================
+
     {
         "id": "un_news",
         "name": "UN News",
@@ -314,8 +325,13 @@ NEWS_SOURCES = [
 ]
 
 
+# =================================================
+# SOURCE ACCESS FUNCTIONS
+# =================================================
+
 def get_sources(region=None, language=None, enabled_only=False):
     """Return news sources with optional filters."""
+
     results = []
 
     for source in NEWS_SOURCES:
@@ -335,6 +351,7 @@ def get_sources(region=None, language=None, enabled_only=False):
 
 def get_active_sources():
     """Return sources eligible for RSS collection."""
+
     return [
         source.copy()
         for source in NEWS_SOURCES
@@ -343,7 +360,8 @@ def get_active_sources():
 
 
 def get_pending_sources():
-    """Return sources that still need connection or testing."""
+    """Return sources that are not yet enabled."""
+
     return [
         source.copy()
         for source in NEWS_SOURCES
@@ -353,14 +371,17 @@ def get_pending_sources():
 
 def get_source_by_id(source_id):
     """Find one source by its unique ID."""
+
     for source in NEWS_SOURCES:
         if source["id"] == source_id:
             return source.copy()
+
     return None
 
 
 def get_source_count():
     """Return source registry statistics."""
+
     return {
         "total": len(NEWS_SOURCES),
         "enabled": len(get_active_sources()),
