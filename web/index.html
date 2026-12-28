@@ -135,15 +135,12 @@ textarea::placeholder{color:#91a4bb}
 
 <aside class="sidebar" id="sidebar">
  <div class="logo">RAAD <span>AI</span></div>
-
  <button class="new" onclick="newChat()">＋ نوی چټ</button>
-
  <div class="history-title">د خبرو تاریخچه</div>
  <div class="history" id="history"></div>
 </aside>
 
 <main class="main">
-
  <header class="top">
   <button class="menu" onclick="toggleSidebar()">☰</button>
   <div class="logo">RAAD <span>AI</span></div>
@@ -161,15 +158,12 @@ textarea::placeholder{color:#91a4bb}
  <div class="composer-wrap">
   <div class="composer">
    <textarea id="input" rows="1"
-    placeholder="خپله پوښتنه ولیکئ..."
-    onkeydown="handleKey(event)"></textarea>
-
+    placeholder="خپله پوښتنه ولیکئ..."></textarea>
    <button class="send" id="send"
-    onclick="sendMessage()">↑</button>
+    type="button" onclick="sendMessage()">↑</button>
   </div>
   <div class="note">RAAD AI · ستا شخصي هوښیار مرستیال</div>
  </div>
-
 </main>
 </div>
 
@@ -193,7 +187,7 @@ function makeId(){
  return Date.now().toString()+Math.random().toString(36).slice(2,8);
 }
 
-// CREATE NEW CHAT
+// NEW CHAT
 async function newChat(){
  if(busy)return;
 
@@ -212,7 +206,7 @@ async function newChat(){
  document.getElementById("sidebar").classList.remove("open");
 
  try{
-  await fetch(API+"/chats",{
+  const response=await fetch(API+"/chats",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({
@@ -220,8 +214,10 @@ async function newChat(){
     title:chat.title
    })
   });
+
+  if(!response.ok)throw new Error("Create failed");
  }catch(error){
-  console.log("Chat will be created when first message is sent.");
+  console.log("Chat will be registered with its first message.");
  }
 }
 
@@ -267,10 +263,10 @@ async function renameChat(id){
  if(!chat)return;
 
  const title=prompt("د چټ نوی نوم ولیکئ:",chat.title);
-
  if(title===null)return;
 
  const newTitle=title.trim();
+
  if(!newTitle){
   alert("نوم تش نه شي پاتې کېدای.");
   return;
@@ -299,8 +295,7 @@ async function renameChat(id){
 
 // DELETE CHAT
 async function deleteChat(id){
- const chat=chats.find(c=>c.id===id);
- if(!chat)return;
+ if(!chats.some(c=>c.id===id))return;
 
  if(!confirm("ایا غواړې دا چټ او ټول پیغامونه یې حذف کړې؟")){
   return;
@@ -324,14 +319,16 @@ async function deleteChat(id){
   save();
   render();
 
-  if(currentId)await selectChat(currentId);
+  if(currentId){
+   await selectChat(currentId);
+  }
 
  }catch(error){
   alert("چټ حذف نه شو. بیا هڅه وکړه.");
  }
 }
 
-// RENDER INTERFACE
+// RENDER
 function render(){
  const list=document.getElementById("history");
  list.innerHTML="";
@@ -439,9 +436,8 @@ async function sendMessage(){
  document.getElementById("messages").appendChild(waiting);
 
  try{
-  // SAVE CHAT TITLE
   if(firstMessage){
-   await fetch(API+"/chats",{
+   const createResponse=await fetch(API+"/chats",{
     method:"POST",
     headers:{"Content-Type":"application/json"},
     body:JSON.stringify({
@@ -449,6 +445,10 @@ async function sendMessage(){
      title:chat.title
     })
    });
+
+   if(!createResponse.ok){
+    throw new Error("Chat creation failed");
+   }
   }
 
   const response=await fetch(API+"/chat",{
@@ -486,14 +486,7 @@ async function sendMessage(){
  input.focus();
 }
 
-function handleKey(event){
- if(event.key==="Enter"&&!event.shiftKey){
-  event.preventDefault();
-  sendMessage();
- }
-}
-
-// LOAD SAVED CHATS
+// LOAD DATABASE CHATS
 async function loadChats(){
  try{
   const response=await fetch(API+"/chats");
@@ -531,6 +524,11 @@ async function loadChats(){
   render();
  }
 }
+
+// IMPORTANT:
+// No Enter key handler.
+// No automatic sending on paste.
+// Only the Send button sends messages.
 
 loadChats();
 </script>
