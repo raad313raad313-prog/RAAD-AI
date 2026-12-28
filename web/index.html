@@ -3,26 +3,54 @@
 <html lang="ps" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070d19">
+<meta name="description" content="RAAD AI - ستا شخصي هوښیار مرستیال">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RAAD AI">
+
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+
 <title>RAAD AI</title>
 
 <style>
+:root{
+ --bg:#070d19;
+ --panel:#101c30;
+ --glass:#ffffff12;
+ --border:#ffffff20;
+ --blue:#64d2ff;
+ --purple:#9b8aff;
+ --text:#eef5ff;
+ --muted:#91a7c0;
+ --safe-bottom:env(safe-area-inset-bottom,0px);
+}
 *{box-sizing:border-box}
-body{
- margin:0;color:#eef5ff;font-family:Arial,sans-serif;
+html,body{
+ margin:0;width:100%;height:100%;
+ overflow:hidden;color:var(--text);
+ font-family:Arial,sans-serif;
  background:
  radial-gradient(ellipse at 15% 15%,#123e65,transparent 45%),
- radial-gradient(ellipse at 85% 80%,#39205e,transparent 45%),#070d19
+ radial-gradient(ellipse at 85% 80%,#39205e,transparent 45%),
+ var(--bg);
 }
 button,input,textarea{font-family:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
+button:focus-visible,input:focus-visible,textarea:focus-visible{
+ outline:2px solid var(--blue);outline-offset:2px
+}
 
 /* AUTH */
 .auth-page{
- min-height:100dvh;display:flex;align-items:center;
- justify-content:center;padding:20px
+ height:100dvh;display:flex;align-items:center;
+ justify-content:center;padding:20px;
+ overflow-y:auto
 }
 .auth-card{
  width:100%;max-width:420px;padding:30px;
@@ -30,19 +58,19 @@ button{cursor:pointer}
  border-radius:25px;backdrop-filter:blur(25px);
  box-shadow:0 20px 70px #0007
 }
-.auth-logo{text-align:center;font-size:34px;font-weight:bold}
-.auth-logo span{color:#64d2ff}
-.auth-sub{text-align:center;color:#9aacc4;margin:10px 0 25px}
+.auth-logo{text-align:center;font-size:36px;font-weight:bold}
+.auth-logo span,.logo span{color:var(--blue)}
+.auth-sub{text-align:center;color:var(--muted);margin:10px 0 25px}
 .auth-title{font-size:22px;margin-bottom:20px}
 .field{margin-bottom:16px}
 .field label{display:block;color:#a9bdd5;font-size:13px;margin-bottom:8px}
 .field input{
  width:100%;padding:14px;border-radius:12px;
  border:1px solid #ffffff25;background:#ffffff0c;
- color:white;outline:none;font-size:15px;direction:ltr;
- text-align:left
+ color:white;outline:none;font-size:15px;
+ direction:ltr;text-align:left
 }
-.field input:focus{border-color:#64d2ff}
+.field input:focus{border-color:var(--blue)}
 .primary{
  width:100%;padding:14px;border:0;border-radius:13px;
  background:linear-gradient(120deg,#64d2ff,#8e9cff);
@@ -53,7 +81,7 @@ button{cursor:pointer}
  margin-top:20px;text-align:center;color:#a9bdd5;font-size:14px
 }
 .switch button{
- border:0;background:none;color:#64d2ff;font-size:14px
+ border:0;background:none;color:var(--blue);font-size:14px
 }
 .error{
  color:#ff8888;font-size:13px;line-height:1.7;
@@ -61,25 +89,32 @@ button{cursor:pointer}
 }
 
 /* APP */
-.app{display:flex;height:100dvh;overflow:hidden}
+.app{
+ display:flex;height:100dvh;height:100svh;
+ overflow:hidden;padding-top:env(safe-area-inset-top,0px)
+}
 .sidebar{
- width:280px;padding:18px;background:#0a1426aa;
- border-left:1px solid #ffffff20;
+ width:280px;padding:18px;
+ background:#0a1426dd;border-left:1px solid var(--border);
  backdrop-filter:blur(25px);
- display:flex;flex-direction:column;gap:15px;flex-shrink:0
+ display:flex;flex-direction:column;gap:15px;flex-shrink:0;
+ z-index:10
 }
 .logo{font-size:23px;font-weight:bold}
-.logo span{color:#56d8ff}
-.new,.memory-btn{
+.new,.memory-btn,.install-btn{
  padding:13px;border-radius:13px;color:white;
  background:linear-gradient(120deg,#41b4ff30,#9b78ff25);
  border:1px solid #64d2ff55;font-size:15px
 }
-.history-title{color:#91a7c0;font-size:13px}
+.install-btn{
+ color:#bcecff;background:#64d2ff16
+}
+.history-title{color:var(--muted);font-size:13px}
 .history{overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 .chat-item{
  display:flex;align-items:center;gap:5px;padding:9px;
- border-radius:11px;background:#ffffff0b;border:1px solid transparent
+ border-radius:11px;background:#ffffff0b;
+ border:1px solid transparent
 }
 .chat-item.active,.chat-item:hover{
  background:#5abfff20;border-color:#64d2ff25
@@ -102,22 +137,26 @@ button{cursor:pointer}
  border:1px solid #ffffff18;overflow:hidden
 }
 .profile-name{font-weight:bold;font-size:14px}
-.profile-email{font-size:11px;color:#91a7c0;margin-top:5px;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.profile-email{
+ font-size:11px;color:var(--muted);margin-top:5px;
+ direction:ltr;text-align:right;overflow-wrap:anywhere
+}
 .logout{
  padding:11px;border-radius:12px;border:1px solid #ff777744;
  background:#ff454515;color:#ffaaaa
 }
-.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
 .top{
- height:65px;padding:0 20px;display:flex;align-items:center;
+ min-height:65px;padding:0 20px;display:flex;align-items:center;
  gap:14px;background:#ffffff0b;
- border-bottom:1px solid #ffffff20;flex-shrink:0
+ border-bottom:1px solid var(--border);flex-shrink:0
 }
 .menu{display:none;background:none;border:0;color:white;font-size:24px}
 .status{margin-right:auto;color:#62e6a2;font-size:12px}
 .content{
- flex:1;overflow-y:auto;padding:25px 16px;
- display:flex;flex-direction:column;align-items:center
+ flex:1;min-height:0;overflow-y:auto;padding:25px 16px;
+ display:flex;flex-direction:column;align-items:center;
+ overscroll-behavior:contain
 }
 .welcome{text-align:center;margin:auto 0}
 .welcome h1{
@@ -125,7 +164,7 @@ button{cursor:pointer}
  background:linear-gradient(90deg,#fff,#62d9ff,#b69aff);
  -webkit-background-clip:text;color:transparent
 }
-.welcome p{color:#9aacc4}
+.welcome p{color:var(--muted)}
 .messages{
  width:100%;max-width:800px;
  display:flex;flex-direction:column;gap:18px
@@ -133,12 +172,15 @@ button{cursor:pointer}
 .msg{
  max-width:85%;padding:14px 17px;line-height:1.9;
  white-space:pre-wrap;overflow-wrap:anywhere;
- border:1px solid #ffffff20;backdrop-filter:blur(18px);
+ border:1px solid var(--border);backdrop-filter:blur(18px);
  border-radius:18px
 }
 .user{align-self:flex-start;background:#2a91dc33}
 .ai{align-self:flex-end;background:#ffffff13}
-.composer-wrap{padding:15px 16px 22px;flex-shrink:0}
+.composer-wrap{
+ padding:15px 16px calc(12px + var(--safe-bottom));
+ flex-shrink:0;background:linear-gradient(transparent,#070d1922)
+}
 .composer{
  max-width:800px;margin:auto;display:flex;align-items:flex-end;
  gap:10px;padding:9px 12px;border-radius:22px;
@@ -151,8 +193,7 @@ textarea{
  resize:none;overflow-y:hidden;overflow-x:hidden;
  white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
  border:0;outline:0;background:transparent;color:white;
- font-size:16px;line-height:1.7;padding:8px;direction:rtl;
- scrollbar-width:thin;scrollbar-color:#64d2ff55 transparent
+ font-size:16px;line-height:1.7;padding:8px;direction:rtl
 }
 textarea::placeholder{color:#91a4bb}
 .send{
@@ -165,14 +206,14 @@ textarea::placeholder{color:#91a4bb}
 .empty-history{text-align:center;color:#71849d;font-size:13px;padding:15px}
 .typing-cursor{
  display:inline-block;width:7px;height:17px;margin-right:3px;
- vertical-align:middle;background:#64d2ff;border-radius:2px;
+ vertical-align:middle;background:var(--blue);border-radius:2px;
  animation:blink .8s infinite
 }
 @keyframes blink{50%{opacity:0}}
 
 /* MEMORY */
 .modal{
- position:fixed;inset:0;z-index:20;background:#0009;
+ position:fixed;inset:0;z-index:30;background:#0009;
  display:flex;align-items:center;justify-content:center;padding:18px
 }
 .modal-card{
@@ -201,27 +242,37 @@ textarea::placeholder{color:#91a4bb}
  border:0;border-radius:8px;padding:8px;
  background:#ff454522;color:#ffaaaa
 }
+
+/* MOBILE */
 @media(max-width:650px){
  .sidebar{
- position:absolute;z-index:5;top:65px;bottom:0;right:0;
- transform:translateX(105%);transition:.25s;width:280px
+ position:fixed;z-index:20;top:calc(65px + env(safe-area-inset-top,0px));
+ bottom:0;right:0;
+ height:auto;max-height:calc(100dvh - 65px);
+ transform:translateX(105%);transition:transform .25s;width:min(300px,85vw);
+ padding-bottom:calc(18px + var(--safe-bottom))
  }
  .sidebar.open{transform:translateX(0)}
  .menu{display:block}
+ .top{min-height:60px;padding:0 14px}
  .welcome h1{font-size:27px}
  .msg{max-width:94%}
+ .content{padding:18px 12px}
+ .composer-wrap{padding-left:10px;padding-right:10px}
+ .auth-card{padding:24px}
+}
+@media(display-mode:standalone){
+ .top{min-height:58px}
 }
 </style>
 </head>
 
 <body>
 
-<!-- REGISTER / LOGIN -->
 <section class="auth-page" id="authPage">
  <div class="auth-card">
   <div class="auth-logo">RAAD <span>AI</span></div>
   <div class="auth-sub">ستا شخصي هوښیار مرستیال</div>
-
   <h2 class="auth-title" id="authTitle">حساب جوړ کړئ</h2>
 
   <form id="authForm">
@@ -230,24 +281,18 @@ textarea::placeholder{color:#91a4bb}
     <input id="nameInput" type="text" maxlength="100"
      placeholder="خپل نوم ولیکئ" autocomplete="name">
    </div>
-
    <div class="field">
     <label>Email</label>
     <input id="emailInput" type="email" maxlength="254"
      placeholder="example@email.com" required autocomplete="email">
    </div>
-
    <div class="field">
     <label>Password</label>
     <input id="passwordInput" type="password" minlength="8"
      maxlength="128" placeholder="لږ تر لږه ۸ توري"
      required autocomplete="current-password">
    </div>
-
-   <button class="primary" id="authSubmit" type="submit">
-    حساب جوړ کړئ
-   </button>
-
+   <button class="primary" id="authSubmit" type="submit">حساب جوړ کړئ</button>
    <div class="error" id="authError"></div>
   </form>
 
@@ -258,18 +303,14 @@ textarea::placeholder{color:#91a4bb}
  </div>
 </section>
 
-<!-- MAIN APP -->
 <div class="app hidden" id="app">
-
  <aside class="sidebar" id="sidebar">
   <div class="logo">RAAD <span>AI</span></div>
-
   <button class="new" id="newChatBtn">＋ نوی چټ</button>
   <button class="memory-btn" id="memoryBtn">✧ زما شخصي حافظه</button>
-
+  <button class="install-btn hidden" id="installBtn">↓ اپلیکیشن نصب کړه</button>
   <div class="history-title">د خبرو تاریخچه</div>
   <div class="history" id="history"></div>
-
   <div class="sidebar-bottom">
    <div class="profile">
     <div class="profile-name" id="profileName"></div>
@@ -281,7 +322,7 @@ textarea::placeholder{color:#91a4bb}
 
  <main class="main">
   <header class="top">
-   <button class="menu" id="menuBtn">☰</button>
+   <button class="menu" id="menuBtn" aria-label="Menu">☰</button>
    <div class="logo">RAAD <span>AI</span></div>
    <div class="status">● آنلاین</div>
   </header>
@@ -298,46 +339,45 @@ textarea::placeholder{color:#91a4bb}
    <div class="composer">
     <textarea id="input" rows="1"
      placeholder="خپله پوښتنه ولیکئ..."></textarea>
-    <button class="send" id="send" type="button">↑</button>
+    <button class="send" id="send" type="button" aria-label="Send">↑</button>
    </div>
    <div class="note">RAAD AI · ستا شخصي هوښیار مرستیال</div>
   </div>
  </main>
 </div>
 
-<!-- MEMORY MODAL -->
 <div class="modal hidden" id="memoryModal">
  <div class="modal-card">
   <div class="modal-head">
    <h2>زما شخصي حافظه</h2>
    <button class="close" id="closeMemory">×</button>
   </div>
-
   <p style="color:#9aacc4;font-size:13px;line-height:1.8">
    هغه معلومات ولیکه چې غواړې RAAD AI یې په راتلونکو خبرو کې په یاد وساتي.
   </p>
-
   <textarea class="memory-input" id="memoryInput"
    placeholder="مثلاً: زه د پښتو ژبې سره مینه لرم..."></textarea>
-
   <button class="primary" id="saveMemory" style="margin-top:12px">
    حافظې ته یې وساته
   </button>
-
   <div class="error" id="memoryError"></div>
   <div class="memory-list" id="memoryList"></div>
  </div>
 </div>
 
 <script>
+"use strict";
+
 const API="https://raad-ai-gkin.onrender.com";
 
 let token=localStorage.getItem("raad_token")||"";
-let user=JSON.parse(localStorage.getItem("raad_user")||"null");
+let user=null;
+try{user=JSON.parse(localStorage.getItem("raad_user")||"null")}catch(e){}
 let chats=[];
 let currentId=null;
 let busy=false;
 let authMode="register";
+let deferredInstall=null;
 
 const $=id=>document.getElementById(id);
 
@@ -351,7 +391,6 @@ function authHeaders(){
 function saveUser(data){
  token=data.access_token;
  user=data.user;
-
  localStorage.setItem("raad_token",token);
  localStorage.setItem("raad_user",JSON.stringify(user));
 }
@@ -361,7 +400,6 @@ function clearUser(){
  user=null;
  chats=[];
  currentId=null;
-
  localStorage.removeItem("raad_token");
  localStorage.removeItem("raad_user");
 }
@@ -374,7 +412,6 @@ function showAuth(){
 function showApp(){
  $("authPage").classList.add("hidden");
  $("app").classList.remove("hidden");
-
  $("profileName").textContent=user.name;
  $("profileEmail").textContent=user.email;
  $("welcomeText").textContent="ښه راغلاست، "+user.name+"! څه ډول مرسته درسره وکړم؟";
@@ -382,9 +419,7 @@ function showApp(){
 
 function setAuthMode(mode){
  authMode=mode;
-
  const register=mode==="register";
-
  $("authTitle").textContent=register?"حساب جوړ کړئ":"خپل حساب ته ننوځئ";
  $("authSubmit").textContent=register?"حساب جوړ کړئ":"Login";
  $("nameField").classList.toggle("hidden",!register);
@@ -401,7 +436,6 @@ $("switchButton").addEventListener("click",()=>{
 
 $("authForm").addEventListener("submit",async event=>{
  event.preventDefault();
-
  const name=$("nameInput").value.trim();
  const email=$("emailInput").value.trim();
  const password=$("passwordInput").value;
@@ -410,7 +444,6 @@ $("authForm").addEventListener("submit",async event=>{
   $("authError").textContent="خپل بشپړ نوم ولیکئ.";
   return;
  }
-
  if(password.length<8){
   $("authError").textContent="پاسورډ باید لږ تر لږه ۸ توري ولري.";
   return;
@@ -419,33 +452,22 @@ $("authForm").addEventListener("submit",async event=>{
  const button=$("authSubmit");
  button.disabled=true;
  button.textContent="مهرباني وکړئ...";
-
  $("authError").textContent="";
 
  try{
-  const endpoint=authMode==="register"
-   ?"/auth/register":"/auth/login";
-
-  const body=authMode==="register"
-   ?{name,email,password}
-   :{email,password};
-
+  const endpoint=authMode==="register"?"/auth/register":"/auth/login";
+  const body=authMode==="register"?{name,email,password}:{email,password};
   const response=await fetch(API+endpoint,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify(body)
   });
-
   const data=await response.json();
-
-  if(!response.ok){
-   throw new Error(data.detail||"ستونزه رامنځته شوه.");
-  }
+  if(!response.ok)throw new Error(data.detail||"ستونزه رامنځته شوه.");
 
   saveUser(data);
   showApp();
   await loadChats();
-
  }catch(error){
   $("authError").textContent=error.message;
  }finally{
@@ -454,12 +476,9 @@ $("authForm").addEventListener("submit",async event=>{
  }
 });
 
-// LOGOUT
 $("logoutBtn").addEventListener("click",()=>{
  if(busy)return;
-
  if(!confirm("ایا غواړې له خپل حسابه ووځې؟"))return;
-
  clearUser();
  showAuth();
  setAuthMode("login");
@@ -469,45 +488,26 @@ $("logoutBtn").addEventListener("click",()=>{
 function makeId(){
  return Date.now().toString()+Math.random().toString(36).slice(2,8);
 }
-
 function currentChat(){
  return chats.find(c=>c.id===currentId);
 }
 
 async function newChat(){
  if(busy)return;
-
- const chat={
-  id:makeId(),
-  title:"نوی چټ",
-  messages:[]
- };
-
+ const chat={id:makeId(),title:"نوی چټ",messages:[]};
  try{
   const response=await fetch(API+"/chats",{
    method:"POST",
    headers:authHeaders(),
-   body:JSON.stringify({
-    chat_id:chat.id,
-    title:chat.title
-   })
+   body:JSON.stringify({chat_id:chat.id,title:chat.title})
   });
-
-  if(response.status===401){
-   clearUser();
-   showAuth();
-   return;
-  }
-
+  if(response.status===401){clearUser();showAuth();return}
   if(!response.ok)throw new Error("Could not create chat");
-
   chats.unshift(chat);
   currentId=chat.id;
   render();
-
   $("sidebar").classList.remove("open");
   $("input").focus();
-
  }catch(error){
   alert("نوی چټ جوړ نه شو. بیا هڅه وکړئ.");
  }
@@ -515,144 +515,89 @@ async function newChat(){
 
 async function selectChat(id){
  if(busy)return;
-
  currentId=id;
  render();
  $("sidebar").classList.remove("open");
-
  try{
   const response=await fetch(
    API+"/history/"+encodeURIComponent(id),
    {headers:authHeaders()}
   );
-
-  if(response.status===401){
-   clearUser();
-   showAuth();
-   return;
-  }
-
+  if(response.status===401){clearUser();showAuth();return}
   if(!response.ok)throw new Error("History unavailable");
-
   const data=await response.json();
   const chat=currentChat();
-
   if(chat&&Array.isArray(data.messages)){
    chat.messages=data.messages;
    render();
   }
-
- }catch(error){
-  console.error(error);
- }
+ }catch(error){console.error(error)}
 }
 
 async function renameChat(id){
  const chat=chats.find(c=>c.id===id);
  if(!chat)return;
-
  const title=prompt("د چټ نوی نوم ولیکئ:",chat.title);
  if(title===null)return;
-
  const newTitle=title.trim();
-
- if(!newTitle){
-  alert("نوم تش نه شي پاتې کېدای.");
-  return;
- }
-
+ if(!newTitle){alert("نوم تش نه شي پاتې کېدای.");return}
  try{
-  const response=await fetch(
-   API+"/chats/"+encodeURIComponent(id),
-   {
-    method:"PATCH",
-    headers:authHeaders(),
-    body:JSON.stringify({title:newTitle})
-   }
-  );
-
+  const response=await fetch(API+"/chats/"+encodeURIComponent(id),{
+   method:"PATCH",headers:authHeaders(),
+   body:JSON.stringify({title:newTitle})
+  });
   if(!response.ok)throw new Error("Rename failed");
-
   chat.title=newTitle.slice(0,200);
   render();
-
- }catch(error){
-  alert("د نوم بدلولو پر مهال ستونزه رامنځته شوه.");
- }
+ }catch(error){alert("د نوم بدلولو پر مهال ستونزه رامنځته شوه.")}
 }
 
 async function deleteChat(id){
  if(busy)return;
-
  if(!confirm("ایا غواړې دا چټ او ټول پیغامونه یې حذف کړې؟"))return;
-
  try{
-  const response=await fetch(
-   API+"/chats/"+encodeURIComponent(id),
-   {
-    method:"DELETE",
-    headers:authHeaders()
-   }
-  );
-
+  const response=await fetch(API+"/chats/"+encodeURIComponent(id),{
+   method:"DELETE",headers:authHeaders()
+  });
   if(!response.ok)throw new Error("Delete failed");
-
   chats=chats.filter(c=>c.id!==id);
-
   if(currentId===id){
    currentId=null;
    render();
-
-   if(chats.length){
-    await selectChat(chats[0].id);
-   }
-  }else{
-   render();
-  }
-
- }catch(error){
-  alert("چټ حذف نه شو.");
- }
+   if(chats.length)await selectChat(chats[0].id);
+  }else render();
+ }catch(error){alert("چټ حذف نه شو.")}
 }
 
 // RENDER
 function render(){
  const list=$("history");
  list.innerHTML="";
-
  if(!chats.length){
   const empty=document.createElement("div");
   empty.className="empty-history";
   empty.textContent="تر اوسه کوم چټ نشته";
   list.appendChild(empty);
  }
-
  chats.forEach(chat=>{
   const item=document.createElement("div");
-  item.className="chat-item"+(
-   chat.id===currentId?" active":""
-  );
-
+  item.className="chat-item"+(chat.id===currentId?" active":"");
   const name=document.createElement("button");
   name.className="chat-name";
   name.textContent=chat.title;
   name.onclick=()=>selectChat(chat.id);
-
   const actions=document.createElement("div");
   actions.className="chat-actions";
-
   const rename=document.createElement("button");
   rename.className="action";
   rename.textContent="✎";
   rename.title="Rename";
   rename.onclick=()=>renameChat(chat.id);
-
   const del=document.createElement("button");
   del.className="action delete";
   del.textContent="×";
   del.title="Delete";
   del.onclick=()=>deleteChat(chat.id);
-
   actions.append(rename,del);
   item.append(name,actions);
   list.appendChild(item);
@@ -660,23 +605,17 @@ function render(){
 
  const box=$("messages");
  box.innerHTML="";
-
  const chat=currentChat();
-
- $("welcome").style.display=
-  chat&&chat.messages.length?"none":"block";
+ $("welcome").style.display=chat&&chat.messages.length?"none":"block";
 
  if(chat){
   chat.messages.forEach(message=>{
    const div=document.createElement("div");
-   div.className="msg "+(
-    message.role==="user"?"user":"ai"
-   );
+   div.className="msg "+(message.role==="user"?"user":"ai");
    div.textContent=message.content;
    box.appendChild(div);
   });
  }
-
  $("content").scrollTop=$("content").scrollHeight;
 }
 
@@ -684,70 +623,39 @@ function render(){
 async function sendMessage(){
  const input=$("input");
  const message=input.value.trim();
-
  if(!message||busy)return;
-
- if(!currentChat()){
-  alert("لومړی نوی چټ جوړ کړئ.");
-  return;
- }
+ if(!currentChat()){alert("لومړی نوی چټ جوړ کړئ.");return}
 
  const chat=currentChat();
-
- chat.messages.push({
-  role:"user",
-  content:message
- });
-
- if(chat.messages.length===1){
-  chat.title=message.slice(0,30);
- }
-
+ chat.messages.push({role:"user",content:message});
+ if(chat.messages.length===1)chat.title=message.slice(0,30);
  input.value="";
  resizeInput();
-
  busy=true;
  $("send").disabled=true;
 
- const assistantMessage={
-  role:"assistant",
-  content:""
- };
-
+ const assistantMessage={role:"assistant",content:""};
  chat.messages.push(assistantMessage);
  render();
-
- const assistantDiv=$("messages").lastElementChild;
- assistantDiv.innerHTML='<span class="typing-cursor"></span>';
 
  let fullAnswer="";
  let buffer="";
 
  function processLine(line){
   line=line.trim();
-
   if(!line.startsWith("data:"))return;
-
   const data=line.slice(5).trim();
-
   if(!data||data==="[DONE]")return;
-
   const parsed=JSON.parse(data);
-
-  if(parsed.error){
-   throw new Error(parsed.error);
-  }
-
+  if(parsed.error)throw new Error(parsed.error);
   if(typeof parsed.content==="string"){
    fullAnswer+=parsed.content;
    assistantMessage.content=fullAnswer;
-
+   const assistantDiv=$("messages").lastElementChild;
    assistantDiv.textContent=fullAnswer;
-
    const cursor=document.createElement("span");
    cursor.className="typing-cursor";
    assistantDiv.appendChild(cursor);
-
    $("content").scrollTop=$("content").scrollHeight;
   }
  }
@@ -755,78 +663,39 @@ async function sendMessage(){
  try{
   const response=await fetch(API+"/chat/stream",{
    method:"POST",
-   headers:{
-    ...authHeaders(),
-    "Accept":"text/event-stream"
-   },
+   headers:{...authHeaders(),"Accept":"text/event-stream"},
    body:JSON.stringify({
-    message:message,
-    model:"openai/gpt-4o-mini",
-    chat_id:chat.id,
-    history:[]
+    message,model:"openai/gpt-4o-mini",chat_id:chat.id,history:[]
    })
   });
-
-  if(response.status===401){
-   throw new Error("ستاسې Login پای ته رسېدلی؛ بیا Login وکړئ.");
-  }
-
+  if(response.status===401)throw new Error("Login پای ته رسېدلی؛ بیا Login وکړئ.");
   if(!response.ok){
    let detail="AI service error";
-
-   try{
-    const data=await response.json();
-    detail=data.detail||detail;
-   }catch(e){}
-
+   try{const data=await response.json();detail=data.detail||detail}catch(e){}
    throw new Error(detail);
   }
-
-  if(!response.body){
-   throw new Error("Streaming ملاتړ نه لري.");
-  }
-
+  if(!response.body)throw new Error("Streaming ملاتړ نه لري.");
   const reader=response.body.getReader();
   const decoder=new TextDecoder();
-
   while(true){
    const result=await reader.read();
-
    if(result.done)break;
-
    buffer+=decoder.decode(result.value,{stream:true});
-
    const lines=buffer.split("\n");
    buffer=lines.pop()||"";
-
-   for(const line of lines){
-    processLine(line);
-   }
+   for(const line of lines)processLine(line);
   }
-
   buffer+=decoder.decode();
-
-  if(buffer.trim()){
-   processLine(buffer);
-  }
-
-  if(!fullAnswer){
-   throw new Error("ځواب ترلاسه نه شو.");
-  }
-
+  if(buffer.trim())processLine(buffer);
+  if(!fullAnswer)throw new Error("ځواب ترلاسه نه شو.");
  }catch(error){
   console.error(error);
-
   assistantMessage.content=fullAnswer
    ?fullAnswer+"\n\n(اړیکه پرې شوه؛ پاتې ځواب ترلاسه نه شو.)"
    :"ستونزه: "+error.message;
-
  }finally{
-  assistantDiv.textContent=assistantMessage.content;
-
   busy=false;
   $("send").disabled=false;
-
   render();
   input.focus();
  }
@@ -835,27 +704,13 @@ async function sendMessage(){
 // LOAD CHATS
 async function loadChats(){
  try{
-  const response=await fetch(API+"/chats",{
-   headers:authHeaders()
-  });
-
-  if(response.status===401){
-   clearUser();
-   showAuth();
-   setAuthMode("login");
-   return;
-  }
-
+  const response=await fetch(API+"/chats",{headers:authHeaders()});
+  if(response.status===401){clearUser();showAuth();setAuthMode("login");return}
   if(!response.ok)throw new Error("Could not load chats");
-
   const data=await response.json();
-
   chats=(data.chats||[]).map(item=>({
-   id:item.chat_id,
-   title:item.title,
-   messages:[]
+   id:item.chat_id,title:item.title,messages:[]
   }));
-
   if(chats.length){
    currentId=chats[0].id;
    await selectChat(currentId);
@@ -863,14 +718,13 @@ async function loadChats(){
    currentId=null;
    render();
   }
-
  }catch(error){
   console.error(error);
   alert("د خبرو تاریخچه ترلاسه نه شوه.");
  }
 }
 
-// PERSONAL MEMORY
+// MEMORY
 async function openMemory(){
  $("memoryModal").classList.remove("hidden");
  $("memoryError").textContent="";
@@ -881,142 +735,130 @@ async function openMemory(){
 async function loadMemories(){
  const list=$("memoryList");
  list.innerHTML="";
-
  try{
-  const response=await fetch(API+"/memory",{
-   headers:authHeaders()
-  });
-
+  const response=await fetch(API+"/memory",{headers:authHeaders()});
+  if(response.status===401)throw new Error("بیا Login وکړئ.");
   if(!response.ok)throw new Error("Memory unavailable");
-
   const data=await response.json();
-
   if(!data.memories.length){
    list.textContent="تر اوسه هېڅ معلومات نه دي ساتل شوي.";
    list.style.color="#91a7c0";
    list.style.fontSize="13px";
    return;
   }
-
   data.memories.forEach(memory=>{
    const item=document.createElement("div");
    item.className="memory-item";
-
    const content=document.createElement("div");
    content.className="memory-text";
    content.textContent=memory.content;
-
    const del=document.createElement("button");
    del.className="memory-delete";
    del.textContent="حذف";
    del.onclick=()=>deleteMemory(memory.id);
-
    item.append(content,del);
    list.appendChild(item);
   });
-
- }catch(error){
-  $("memoryError").textContent="حافظه ترلاسه نه شوه.";
- }
+ }catch(error){$("memoryError").textContent="حافظه ترلاسه نه شوه."}
 }
 
 async function saveMemory(){
  const content=$("memoryInput").value.trim();
-
- if(!content){
-  $("memoryError").textContent="لومړی معلومات ولیکئ.";
-  return;
- }
-
+ if(!content){$("memoryError").textContent="لومړی معلومات ولیکئ.";return}
  const button=$("saveMemory");
  button.disabled=true;
-
  try{
   const response=await fetch(API+"/memory",{
-   method:"POST",
-   headers:authHeaders(),
+   method:"POST",headers:authHeaders(),
    body:JSON.stringify({content})
   });
-
   const data=await response.json();
-
-  if(!response.ok){
-   throw new Error(data.detail||"Save failed");
-  }
-
+  if(!response.ok)throw new Error(data.detail||"Save failed");
   $("memoryInput").value="";
   $("memoryError").textContent="معلومات په بریالیتوب وساتل شول.";
   await loadMemories();
-
- }catch(error){
-  $("memoryError").textContent=error.message;
- }finally{
-  button.disabled=false;
- }
+ }catch(error){$("memoryError").textContent=error.message}
+ finally{button.disabled=false}
 }
 
 async function deleteMemory(id){
  if(!confirm("دا معلومات له حافظې حذف کړې؟"))return;
-
  try{
   const response=await fetch(API+"/memory/"+id,{
-   method:"DELETE",
-   headers:authHeaders()
+   method:"DELETE",headers:authHeaders()
   });
-
   if(!response.ok)throw new Error("Delete failed");
-
   await loadMemories();
-
- }catch(error){
-  $("memoryError").textContent="حذف ترسره نه شو.";
- }
+ }catch(error){$("memoryError").textContent="حذف ترسره نه شو."}
 }
 
 // TEXTAREA
 function resizeInput(){
  const input=$("input");
  input.style.height="30px";
-
  const height=Math.min(input.scrollHeight,200);
  input.style.height=height+"px";
  input.style.overflowY=input.scrollHeight>200?"auto":"hidden";
 }
-
 $("input").addEventListener("input",resizeInput);
-
+$("input").addEventListener("keydown",event=>{
+ if(event.key==="Enter"&&!event.shiftKey){
+  event.preventDefault();
+  sendMessage();
+ }
+});
 $("send").addEventListener("click",sendMessage);
 $("newChatBtn").addEventListener("click",newChat);
 $("menuBtn").addEventListener("click",()=>{
  $("sidebar").classList.toggle("open");
 });
-
 $("memoryBtn").addEventListener("click",openMemory);
 $("closeMemory").addEventListener("click",()=>{
  $("memoryModal").classList.add("hidden");
 });
+$("memoryModal").addEventListener("click",event=>{
+ if(event.target===$("memoryModal"))$("memoryModal").classList.add("hidden");
+});
 $("saveMemory").addEventListener("click",saveMemory);
+
+// PWA INSTALL
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ deferredInstall=event;
+ $("installBtn").classList.remove("hidden");
+});
+
+$("installBtn").addEventListener("click",async()=>{
+ if(!deferredInstall)return;
+ deferredInstall.prompt();
+ await deferredInstall.userChoice;
+ deferredInstall=null;
+ $("installBtn").classList.add("hidden");
+});
+
+window.addEventListener("appinstalled",()=>{
+ $("installBtn").classList.add("hidden");
+ deferredInstall=null;
+});
+
+// SERVICE WORKER
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("/sw.js")
+   .catch(error=>console.error("Service worker:",error));
+ });
+}
 
 // START
 async function start(){
- if(!token||!user){
-  showAuth();
-  return;
- }
-
+ if(!token||!user){showAuth();return}
  try{
-  const response=await fetch(API+"/auth/me",{
-   headers:authHeaders()
-  });
-
+  const response=await fetch(API+"/auth/me",{headers:authHeaders()});
   if(!response.ok)throw new Error("Login expired");
-
   user=await response.json();
   localStorage.setItem("raad_user",JSON.stringify(user));
-
   showApp();
   await loadChats();
-
  }catch(error){
   clearUser();
   showAuth();
