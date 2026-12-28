@@ -1,3 +1,4 @@
+
 import os
 import json
 import httpx
@@ -9,7 +10,8 @@ WEB_SEARCH_TOOLS = [
     {
         "type": "openrouter:web_search",
         "parameters": {
-            "engine": "auto",
+            "engine": "exa",
+            "max_results": 5,
             "max_uses": 2,
             "max_total_results": 8
         }
@@ -31,11 +33,50 @@ def get_headers():
     }
 
 
+def extract_sources(annotations):
+    sources = []
+    seen = set()
+
+    for annotation in annotations or []:
+        if annotation.get("type") != "url_citation":
+            continue
+
+        citation = annotation.get("url_citation", annotation)
+
+        url = citation.get("url")
+        title = citation.get("title") or url
+
+        if not url or url in seen:
+            continue
+
+        seen.add(url)
+
+        sources.append({
+            "title": title,
+            "url": url
+        })
+
+    return sources
+
+
+def format_sources(sources):
+    if not sources:
+        return ""
+
+    result = "\n\n**سرچینې:**\n"
+
+    for index, source in enumerate(sources, 1):
+        result += (
+            f"{index}. [{source['title']}]"
+            f"({source['url']})\n"
+        )
+
+    return result
+
+
 async def ask_ai(messages: list, model: str):
     if not model:
         raise ValueError("AI model is not selected")
-
-    headers = get_headers()
 
     payload = {
         "model": model,
@@ -45,24 +86,42 @@ async def ask_ai(messages: list, model: str):
         "tools": WEB_SEARCH_TOOLS
     }
 
-    async with httpx.AsyncClient(timeout=120) as client:
+    async with httpx.AsyncClient(timeout=180) as client:
         response = await client.post(
             API_URL,
-            headers=headers,
+            headers=get_headers(),
             json=payload
         )
 
         response.raise_for_status()
-        data = response.json()
 
-        return data["choices"][0]["message"]["content"]
+        data = response.json()
+        choices = data.get("choices", [])
+
+        if not choices:
+            raise ValueError("AI returned no response")
+
+        message = choices[0].get("message", {})
+
+        answer = message.get("content") or ""
+
+        if isinstance(answer, list):
+            answer = "".join(
+                item.get("text", "")
+                for item in answer
+                if isinstance(item, dict)
+            )
+
+        sources = extract_sources(
+            message.get("annotations", [])
+        )
+
+        return answer + format_sources(sources)
 
 
 async def ask_ai_stream(messages: list, model: str):
     if not model:
         raise ValueError("AI model is not selected")
-
-    headers = get_headers()
 
     payload = {
         "model": model,
@@ -73,11 +132,14 @@ async def ask_ai_stream(messages: list, model: str):
         "tools": WEB_SEARCH_TOOLS
     }
 
-    async with httpx.AsyncClient(timeout=120) as client:
+    sources = {}
+    stream_error = None
+
+    async with httpx.AsyncClient(timeout=180) as client:
         async with client.stream(
             "POST",
             API_URL,
-            headers=headers,
+            headers=get_headers(),
             json=payload
         ) as response:
 
@@ -95,17 +157,34 @@ async def ask_ai_stream(messages: list, model: str):
 
                 try:
                     chunk = json.loads(data)
+
+                    if "error" in chunk:
+                        stream_error = chunk["error"]
+                        continue
+
                     choices = chunk.get("choices", [])
 
                     if not choices:
                         continue
 
-                    content = choices[0].get(
-                        "delta", {}
-                    ).get("content")
+                    choice = choices[0]
+                    delta = choice.get("delta", {})
+
+                    content = delta.get("content")
+
+                    annotations = delta.get("annotations", [])
+
+                    for source in extract_sources(annotations):
+                        sources[source["url"]] = source
 
                     if isinstance(content, str) and content:
                         yield content
 
                 except json.JSONDecodeError:
                     continue
+
+    if stream_error:
+        raise RuntimeError("OpenRouter streaming error")
+
+    if sources:
+        yield format_sources(list(sources.values()))
