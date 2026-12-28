@@ -6,12 +6,11 @@ import re
 from pathlib import Path
 from datetime import datetime, timezone
 
-from fastapi import (
-    FastAPI, HTTPException, Depends, Header
-)
+from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import Header
 from pydantic import BaseModel, Field
 
 from sqlalchemy import (
@@ -32,7 +31,7 @@ from app.auth import (
 app = FastAPI(
     title="RAAD AI",
     description="Personal AI Agent",
-    version="5.0.0"
+    version="6.0.0"
 )
 
 app.add_middleware(
@@ -43,11 +42,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-WEB_FILE = (
-    Path(__file__).resolve().parent.parent
-    / "web"
-    / "index.html"
-)
+# WEB FILES
+WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+WEB_FILE = WEB_DIR / "index.html"
+MANIFEST_FILE = WEB_DIR / "manifest.json"
+SERVICE_WORKER_FILE = WEB_DIR / "sw.js"
 
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 
@@ -131,7 +130,7 @@ class UserMemory(Base):
     )
 
 
-# DATABASE STARTUP AND MIGRATION
+# DATABASE STARTUP
 
 @app.on_event("startup")
 def startup():
@@ -140,7 +139,6 @@ def startup():
 
     Base.metadata.create_all(bind=engine)
 
-    # Add user_id to an existing chat_sessions table.
     columns = {
         column["name"]
         for column in inspect(engine).get_columns("chat_sessions")
@@ -231,14 +229,45 @@ class MemoryRequest(BaseModel):
     content: str = Field(min_length=1, max_length=3000)
 
 
-# HOME
+# HOME AND PWA FILES
 
 @app.get("/")
 async def home():
     if not WEB_FILE.exists():
         raise HTTPException(404, "Web interface not found")
 
-    return FileResponse(WEB_FILE)
+    return FileResponse(
+        WEB_FILE,
+        media_type="text/html",
+        headers={"Cache-Control": "no-cache"}
+    )
+
+
+@app.get("/manifest.json")
+async def manifest():
+    if not MANIFEST_FILE.exists():
+        raise HTTPException(404, "PWA manifest not found")
+
+    return FileResponse(
+        MANIFEST_FILE,
+        media_type="application/manifest+json",
+        headers={"Cache-Control": "no-cache"}
+    )
+
+
+@app.get("/sw.js")
+async def service_worker():
+    if not SERVICE_WORKER_FILE.exists():
+        raise HTTPException(404, "Service worker not found")
+
+    return FileResponse(
+        SERVICE_WORKER_FILE,
+        media_type="application/javascript",
+        headers={
+            "Cache-Control": "no-cache",
+            "Service-Worker-Allowed": "/"
+        }
+    )
 
 
 @app.get("/health")
@@ -256,7 +285,7 @@ def register(
     name = request.name.strip()
     email = request.email.strip().lower()
 
-    if not name:
+    if len(name) < 2:
         raise HTTPException(400, "Name is required")
 
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
@@ -356,10 +385,7 @@ def get_memories(
 
     return {
         "memories": [
-            {
-                "id": item.id,
-                "content": item.content
-            }
+            {"id": item.id, "content": item.content}
             for item in memories
         ]
     }
@@ -371,13 +397,15 @@ def add_memory(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    content = request.content.strip()
+
+    if not content:
+        raise HTTPException(400, "Memory cannot be empty")
+
     memory = UserMemory(
         user_id=user.id,
-        content=request.content.strip()
+        content=content
     )
-
-    if not memory.content:
-        raise HTTPException(400, "Memory cannot be empty")
 
     db.add(memory)
     db.commit()
@@ -427,7 +455,6 @@ def prepare_messages(
     chat = get_owned_chat(db, request.chat_id, user.id)
 
     if not chat:
-        # Never take over an existing chat belonging to someone else.
         existing = db.query(ChatSession).filter(
             ChatSession.id == request.chat_id
         ).first()
@@ -475,7 +502,6 @@ def prepare_messages(
         {"role": "system", "content": system_prompt}
     ]
 
-    # Use verified database history, not client-supplied history.
     records = (
         db.query(ChatMessage)
         .filter(ChatMessage.chat_id == request.chat_id)
@@ -566,10 +592,7 @@ def get_chats(
 
     return {
         "chats": [
-            {
-                "chat_id": chat.id,
-                "title": chat.title
-            }
+            {"chat_id": chat.id, "title": chat.title}
             for chat in chats
         ]
     }
@@ -757,10 +780,7 @@ def get_history(
     return {
         "chat_id": chat_id,
         "messages": [
-            {
-                "role": item.role,
-                "content": item.content
-            }
+            {"role": item.role, "content": item.content}
             for item in records
         ]
     }
