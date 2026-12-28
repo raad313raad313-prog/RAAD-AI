@@ -1,23 +1,45 @@
+
 import os
 import json
 import re
+import logging
 
 from pathlib import Path
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import (
+    FastAPI,
+    HTTPException,
+    Depends
+)
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from pydantic import BaseModel, Field
+from fastapi.security import (
+    HTTPBearer,
+    HTTPAuthorizationCredentials
+)
+from pydantic import BaseModel, Field, ConfigDict
 
 from sqlalchemy import (
-    create_engine, Column, Integer, String,
-    Text, DateTime, ForeignKey, inspect, text
+    create_engine,
+    Column,
+    Integer,
+    String,
+    Text,
+    DateTime,
+    ForeignKey,
+    inspect,
+    text
 )
-from sqlalchemy.orm import declarative_base, sessionmaker, Session
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.orm import (
+    declarative_base,
+    sessionmaker,
+    Session
+)
 
 from app.ai import ask_ai, ask_ai_stream
+
 from app.auth import (
     hash_password,
     verify_password,
@@ -25,18 +47,29 @@ from app.auth import (
     decode_access_token
 )
 
-# NEWS API
 from app.news_routes import router as news_router
 
 
-# --------------------------------------------------
+# ==================================================
+# LOGGING
+# ==================================================
+
+logging.basicConfig(
+    level=os.getenv("LOG_LEVEL", "INFO").upper(),
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+)
+
+logger = logging.getLogger("raad_ai.main")
+
+
+# ==================================================
 # FASTAPI APPLICATION
-# --------------------------------------------------
+# ==================================================
 
 app = FastAPI(
     title="RAAD AI",
     description="Personal AI Agent with News Intelligence",
-    version="6.1.0"
+    version="6.2.0"
 )
 
 app.add_middleware(
@@ -47,19 +80,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Register News API
 app.include_router(news_router)
 
 
-# --------------------------------------------------
+# ==================================================
 # WEB FILES
-# --------------------------------------------------
+# ==================================================
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
 WEB_FILE = WEB_DIR / "index.html"
 MANIFEST_FILE = WEB_DIR / "manifest.json"
 SERVICE_WORKER_FILE = WEB_DIR / "service-worker.js"
+
 ICONS_DIR = WEB_DIR / "icons"
 
 ASSET_LINKS_FILE = (
@@ -67,13 +100,14 @@ ASSET_LINKS_FILE = (
 )
 
 
-# --------------------------------------------------
-# DATABASE
-# --------------------------------------------------
+# ==================================================
+# DATABASE CONFIGURATION
+# ==================================================
 
-DATABASE_URL = os.getenv("DATABASE_URL", "")
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 
 if DATABASE_URL.startswith("postgres://"):
+
     DATABASE_URL = DATABASE_URL.replace(
         "postgres://",
         "postgresql+psycopg://",
@@ -81,47 +115,69 @@ if DATABASE_URL.startswith("postgres://"):
     )
 
 elif DATABASE_URL.startswith("postgresql://"):
+
     DATABASE_URL = DATABASE_URL.replace(
         "postgresql://",
         "postgresql+psycopg://",
         1
     )
 
-engine = (
-    create_engine(DATABASE_URL, pool_pre_ping=True)
-    if DATABASE_URL else None
-)
 
-Base = declarative_base()
+engine = None
+SessionLocal = None
 
-SessionLocal = (
-    sessionmaker(
+if DATABASE_URL:
+
+    engine = create_engine(
+        DATABASE_URL,
+        pool_pre_ping=True,
+        pool_recycle=300,
+        pool_size=5,
+        max_overflow=10
+    )
+
+    SessionLocal = sessionmaker(
         autocommit=False,
         autoflush=False,
         bind=engine
     )
-    if engine else None
-)
+
+
+Base = declarative_base()
 
 security = HTTPBearer(auto_error=False)
 
 
-# --------------------------------------------------
+# ==================================================
 # DATABASE MODELS
-# --------------------------------------------------
+# ==================================================
 
 class User(Base):
+
     __tablename__ = "users"
 
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(100), nullable=False)
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    name = Column(
+        String(100),
+        nullable=False
+    )
+
     email = Column(
         String(254),
         unique=True,
         index=True,
         nullable=False
     )
-    password_hash = Column(String(255), nullable=False)
+
+    password_hash = Column(
+        String(255),
+        nullable=False
+    )
 
     created_at = Column(
         DateTime(timezone=True),
@@ -130,9 +186,13 @@ class User(Base):
 
 
 class ChatSession(Base):
+
     __tablename__ = "chat_sessions"
 
-    id = Column(String(100), primary_key=True)
+    id = Column(
+        String(100),
+        primary_key=True
+    )
 
     user_id = Column(
         Integer,
@@ -154,9 +214,14 @@ class ChatSession(Base):
 
 
 class ChatMessage(Base):
+
     __tablename__ = "chat_messages"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
 
     chat_id = Column(
         String(100),
@@ -164,8 +229,15 @@ class ChatMessage(Base):
         nullable=False
     )
 
-    role = Column(String(20), nullable=False)
-    content = Column(Text, nullable=False)
+    role = Column(
+        String(20),
+        nullable=False
+    )
+
+    content = Column(
+        Text,
+        nullable=False
+    )
 
     created_at = Column(
         DateTime(timezone=True),
@@ -174,9 +246,14 @@ class ChatMessage(Base):
 
 
 class UserMemory(Base):
+
     __tablename__ = "user_memories"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
 
     user_id = Column(
         Integer,
@@ -185,7 +262,10 @@ class UserMemory(Base):
         nullable=False
     )
 
-    content = Column(Text, nullable=False)
+    content = Column(
+        Text,
+        nullable=False
+    )
 
     created_at = Column(
         DateTime(timezone=True),
@@ -193,66 +273,114 @@ class UserMemory(Base):
     )
 
 
-# --------------------------------------------------
-# DATABASE STARTUP
-# --------------------------------------------------
+# ==================================================
+# DATABASE STARTUP AND MIGRATIONS
+# ==================================================
 
 @app.on_event("startup")
 def startup():
 
     if engine is None:
-        raise RuntimeError("DATABASE_URL is missing")
 
-    Base.metadata.create_all(bind=engine)
+        logger.critical("DATABASE_URL is missing")
 
-    columns = {
-        column["name"]
-        for column in inspect(engine).get_columns(
-            "chat_sessions"
+        raise RuntimeError(
+            "DATABASE_URL is missing"
         )
-    }
 
-    if "user_id" not in columns:
+    try:
+
+        Base.metadata.create_all(bind=engine)
+
+        inspector = inspect(engine)
+
+        columns = {
+            column["name"]
+            for column in inspector.get_columns(
+                "chat_sessions"
+            )
+        }
+
+        if "user_id" not in columns:
+
+            logger.info(
+                "Adding user_id column to chat_sessions"
+            )
+
+            with engine.begin() as connection:
+
+                connection.execute(
+                    text(
+                        "ALTER TABLE chat_sessions "
+                        "ADD COLUMN user_id INTEGER "
+                        "REFERENCES users(id)"
+                    )
+                )
 
         with engine.begin() as connection:
-            connection.execute(text(
-                "ALTER TABLE chat_sessions "
-                "ADD COLUMN user_id INTEGER REFERENCES users(id)"
-            ))
 
-    with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "CREATE INDEX IF NOT EXISTS "
+                    "ix_chat_sessions_user_id "
+                    "ON chat_sessions(user_id)"
+                )
+            )
 
-        connection.execute(text(
-            "CREATE INDEX IF NOT EXISTS "
-            "ix_chat_sessions_user_id "
-            "ON chat_sessions(user_id)"
-        ))
+            connection.execute(
+                text(
+                    "CREATE INDEX IF NOT EXISTS "
+                    "ix_chat_messages_chat_id "
+                    "ON chat_messages(chat_id)"
+                )
+            )
+
+            connection.execute(
+                text(
+                    "CREATE INDEX IF NOT EXISTS "
+                    "ix_user_memories_user_id "
+                    "ON user_memories(user_id)"
+                )
+            )
+
+        logger.info("RAAD AI database initialized")
+
+    except Exception:
+
+        logger.exception(
+            "Database startup or migration failed"
+        )
+
+        raise
 
 
-# --------------------------------------------------
+# ==================================================
 # DATABASE DEPENDENCY
-# --------------------------------------------------
+# ==================================================
 
 def get_db():
 
     if SessionLocal is None:
+
         raise HTTPException(
-            503,
-            "Database unavailable"
+            status_code=503,
+            detail="Database unavailable"
         )
 
     db = SessionLocal()
 
     try:
+
         yield db
 
     finally:
+
         db.close()
 
 
-# --------------------------------------------------
+# ==================================================
 # AUTHENTICATION
-# --------------------------------------------------
+# ==================================================
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
@@ -260,9 +388,10 @@ def get_current_user(
 ):
 
     if credentials is None:
+
         raise HTTPException(
-            401,
-            "Login required"
+            status_code=401,
+            detail="Login required"
         )
 
     try:
@@ -271,15 +400,18 @@ def get_current_user(
             credentials.credentials
         )
 
-        user_id = int(payload.get("sub", 0))
+        user_id = int(
+            payload.get("sub", 0)
+        )
 
         if user_id <= 0:
             raise ValueError("Invalid user ID")
 
     except Exception:
+
         raise HTTPException(
-            401,
-            "Invalid or expired login token"
+            status_code=401,
+            detail="Invalid or expired login token"
         )
 
     user = (
@@ -289,19 +421,21 @@ def get_current_user(
     )
 
     if not user:
+
         raise HTTPException(
-            401,
-            "User not found"
+            status_code=401,
+            detail="User not found"
         )
 
     return user
 
 
-# --------------------------------------------------
+# ==================================================
 # REQUEST MODELS
-# --------------------------------------------------
+# ==================================================
 
 class RegisterRequest(BaseModel):
+
     name: str = Field(
         min_length=2,
         max_length=100
@@ -319,6 +453,7 @@ class RegisterRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
+
     email: str = Field(
         min_length=5,
         max_length=254
@@ -331,44 +466,71 @@ class LoginRequest(BaseModel):
 
 
 class ChatRequest(BaseModel):
+
     message: str = Field(
         min_length=1,
         max_length=20000
     )
 
-    model: str
+    model: str = Field(
+        min_length=1,
+        max_length=150
+    )
 
-    chat_id: str = "default"
+    chat_id: str = Field(
+        default="default",
+        min_length=1,
+        max_length=100
+    )
 
     history: list[dict] = Field(
         default_factory=list
     )
 
+    model_config = ConfigDict(
+        extra="ignore"
+    )
+
 
 class NewChatRequest(BaseModel):
-    chat_id: str
-    title: str = "نوی چټ"
+
+    chat_id: str = Field(
+        min_length=1,
+        max_length=100
+    )
+
+    title: str = Field(
+        default="نوی چټ",
+        min_length=1,
+        max_length=200
+    )
 
 
 class RenameChatRequest(BaseModel):
-    title: str
+
+    title: str = Field(
+        min_length=1,
+        max_length=200
+    )
 
 
 class MemoryRequest(BaseModel):
+
     content: str = Field(
         min_length=1,
         max_length=3000
     )
 
 
-# --------------------------------------------------
+# ==================================================
 # HOME AND PWA FILES
-# --------------------------------------------------
+# ==================================================
 
 @app.get("/")
 async def home():
 
-    if not WEB_FILE.exists():
+    if not WEB_FILE.is_file():
+
         raise HTTPException(
             404,
             "Web interface not found"
@@ -377,14 +539,17 @@ async def home():
     return FileResponse(
         WEB_FILE,
         media_type="text/html",
-        headers={"Cache-Control": "no-cache"}
+        headers={
+            "Cache-Control": "no-cache"
+        }
     )
 
 
 @app.get("/manifest.json")
 async def manifest():
 
-    if not MANIFEST_FILE.exists():
+    if not MANIFEST_FILE.is_file():
+
         raise HTTPException(
             404,
             "PWA manifest not found"
@@ -393,14 +558,17 @@ async def manifest():
     return FileResponse(
         MANIFEST_FILE,
         media_type="application/manifest+json",
-        headers={"Cache-Control": "no-cache"}
+        headers={
+            "Cache-Control": "no-cache"
+        }
     )
 
 
 @app.get("/service-worker.js")
 async def service_worker():
 
-    if not SERVICE_WORKER_FILE.exists():
+    if not SERVICE_WORKER_FILE.is_file():
+
         raise HTTPException(
             404,
             "Service worker not found"
@@ -420,6 +588,7 @@ async def service_worker():
 async def android_asset_links():
 
     if not ASSET_LINKS_FILE.is_file():
+
         raise HTTPException(
             404,
             "Android asset links not found"
@@ -428,7 +597,9 @@ async def android_asset_links():
     return FileResponse(
         ASSET_LINKS_FILE,
         media_type="application/json",
-        headers={"Cache-Control": "no-cache"}
+        headers={
+            "Cache-Control": "no-cache"
+        }
     )
 
 
@@ -439,6 +610,7 @@ async def app_icon(icon_name: str):
         "icon-192.png",
         "icon-512.png"
     ):
+
         raise HTTPException(
             404,
             "Icon not found"
@@ -447,6 +619,7 @@ async def app_icon(icon_name: str):
     icon_file = ICONS_DIR / icon_name
 
     if not icon_file.is_file():
+
         raise HTTPException(
             404,
             "Icon file not found"
@@ -461,23 +634,40 @@ async def app_icon(icon_name: str):
     )
 
 
-# --------------------------------------------------
-# HEALTH
-# --------------------------------------------------
+# ==================================================
+# HEALTH CHECK
+# ==================================================
 
 @app.get("/health")
-async def health():
+async def health(db: Session = Depends(get_db)):
 
-    return {
-        "status": "healthy",
-        "service": "RAAD AI",
-        "version": "6.1.0"
-    }
+    try:
+
+        db.execute(text("SELECT 1"))
+
+        return {
+            "status": "healthy",
+            "database": "connected",
+            "service": "RAAD AI",
+            "version": "6.2.0"
+        }
+
+    except Exception:
+
+        logger.exception("Health check failed")
+
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "status": "unhealthy",
+                "database": "unavailable"
+            }
+        )
 
 
-# --------------------------------------------------
+# ==================================================
 # REGISTER
-# --------------------------------------------------
+# ==================================================
 
 @app.post("/auth/register")
 def register(
@@ -489,6 +679,7 @@ def register(
     email = request.email.strip().lower()
 
     if len(name) < 2:
+
         raise HTTPException(
             400,
             "Name is required"
@@ -498,6 +689,7 @@ def register(
         r"[^@\s]+@[^@\s]+\.[^@\s]+",
         email
     ):
+
         raise HTTPException(
             400,
             "Invalid email address"
@@ -510,20 +702,21 @@ def register(
     )
 
     if existing:
+
         raise HTTPException(
             409,
             "Email already registered"
         )
 
-    user = User(
-        name=name,
-        email=email,
-        password_hash=hash_password(
-            request.password
-        )
-    )
-
     try:
+
+        user = User(
+            name=name,
+            email=email,
+            password_hash=hash_password(
+                request.password
+            )
+        )
 
         db.add(user)
         db.commit()
@@ -542,9 +735,20 @@ def register(
             }
         }
 
+    except IntegrityError:
+
+        db.rollback()
+
+        raise HTTPException(
+            409,
+            "Email already registered"
+        )
+
     except Exception:
 
         db.rollback()
+
+        logger.exception("Registration failed")
 
         raise HTTPException(
             500,
@@ -552,9 +756,9 @@ def register(
         )
 
 
-# --------------------------------------------------
+# ==================================================
 # LOGIN
-# --------------------------------------------------
+# ==================================================
 
 @app.post("/auth/login")
 def login(
@@ -594,9 +798,9 @@ def login(
     }
 
 
-# --------------------------------------------------
+# ==================================================
 # CURRENT USER
-# --------------------------------------------------
+# ==================================================
 
 @app.get("/auth/me")
 def current_user_info(
@@ -610,9 +814,9 @@ def current_user_info(
     }
 
 
-# --------------------------------------------------
+# ==================================================
 # PERSONAL MEMORY
-# --------------------------------------------------
+# ==================================================
 
 @app.get("/memory")
 def get_memories(
@@ -622,8 +826,12 @@ def get_memories(
 
     memories = (
         db.query(UserMemory)
-        .filter(UserMemory.user_id == user.id)
-        .order_by(UserMemory.id.desc())
+        .filter(
+            UserMemory.user_id == user.id
+        )
+        .order_by(
+            UserMemory.id.desc()
+        )
         .all()
     )
 
@@ -631,7 +839,8 @@ def get_memories(
         "memories": [
             {
                 "id": item.id,
-                "content": item.content
+                "content": item.content,
+                "created_at": item.created_at
             }
             for item in memories
         ]
@@ -648,6 +857,7 @@ def add_memory(
     content = request.content.strip()
 
     if not content:
+
         raise HTTPException(
             400,
             "Memory cannot be empty"
@@ -658,15 +868,28 @@ def add_memory(
         content=content
     )
 
-    db.add(memory)
-    db.commit()
-    db.refresh(memory)
+    try:
 
-    return {
-        "success": True,
-        "id": memory.id,
-        "content": memory.content
-    }
+        db.add(memory)
+        db.commit()
+        db.refresh(memory)
+
+        return {
+            "success": True,
+            "id": memory.id,
+            "content": memory.content
+        }
+
+    except Exception:
+
+        db.rollback()
+
+        logger.exception("Memory creation failed")
+
+        raise HTTPException(
+            500,
+            "Could not save memory"
+        )
 
 
 @app.delete("/memory/{memory_id}")
@@ -686,6 +909,7 @@ def delete_memory(
     )
 
     if not memory:
+
         raise HTTPException(
             404,
             "Memory not found"
@@ -694,12 +918,14 @@ def delete_memory(
     db.delete(memory)
     db.commit()
 
-    return {"success": True}
+    return {
+        "success": True
+    }
 
 
-# --------------------------------------------------
+# ==================================================
 # CHAT HELPERS
-# --------------------------------------------------
+# ==================================================
 
 def get_owned_chat(
     db: Session,
@@ -723,9 +949,18 @@ def prepare_messages(
     user: User
 ):
 
+    chat_id = request.chat_id.strip()
+
+    if not chat_id:
+
+        raise HTTPException(
+            400,
+            "Invalid chat ID"
+        )
+
     chat = get_owned_chat(
         db,
-        request.chat_id,
+        chat_id,
         user.id
     )
 
@@ -734,30 +969,55 @@ def prepare_messages(
         existing = (
             db.query(ChatSession)
             .filter(
-                ChatSession.id == request.chat_id
+                ChatSession.id == chat_id
             )
             .first()
         )
 
         if existing:
+
             raise HTTPException(
                 404,
                 "Chat not found"
             )
 
         chat = ChatSession(
-            id=request.chat_id,
+            id=chat_id,
             user_id=user.id,
-            title=request.message[:45] or "نوی چټ"
+            title=request.message.strip()[:45] or "نوی چټ"
         )
 
-        db.add(chat)
-        db.commit()
+        try:
+
+            db.add(chat)
+            db.commit()
+            db.refresh(chat)
+
+        except IntegrityError:
+
+            db.rollback()
+
+            chat = get_owned_chat(
+                db,
+                chat_id,
+                user.id
+            )
+
+            if not chat:
+
+                raise HTTPException(
+                    409,
+                    "Chat could not be created"
+                )
 
     memories = (
         db.query(UserMemory)
-        .filter(UserMemory.user_id == user.id)
-        .order_by(UserMemory.id.desc())
+        .filter(
+            UserMemory.user_id == user.id
+        )
+        .order_by(
+            UserMemory.id.desc()
+        )
         .limit(30)
         .all()
     )
@@ -771,13 +1031,13 @@ def prepare_messages(
         "You are RAAD AI, a helpful personal AI assistant. "
         "Respond in the user's language. "
         "Be accurate, clear and helpful. "
-        "Do not invent facts or sources. "
+        "Do not invent facts or sources."
     )
 
     if memory_text:
 
         system_prompt += (
-            "\nThe following are saved facts about this user. "
+            "\n\nThe following are saved facts about this user. "
             "Use them when relevant, but do not invent "
             "additional facts:\n"
             + memory_text
@@ -793,16 +1053,18 @@ def prepare_messages(
     records = (
         db.query(ChatMessage)
         .filter(
-            ChatMessage.chat_id == request.chat_id
+            ChatMessage.chat_id == chat_id
         )
-        .order_by(ChatMessage.id.desc())
+        .order_by(
+            ChatMessage.id.desc()
+        )
         .limit(20)
         .all()
     )
 
     for item in reversed(records):
 
-        if item.role in ["user", "assistant"]:
+        if item.role in ("user", "assistant"):
 
             messages.append({
                 "role": item.role,
@@ -824,24 +1086,28 @@ def save_chat_messages(
     answer: str
 ):
 
-    db.add(ChatMessage(
-        chat_id=chat_id,
-        role="user",
-        content=user_message
-    ))
+    db.add(
+        ChatMessage(
+            chat_id=chat_id,
+            role="user",
+            content=user_message
+        )
+    )
 
-    db.add(ChatMessage(
-        chat_id=chat_id,
-        role="assistant",
-        content=answer
-    ))
+    db.add(
+        ChatMessage(
+            chat_id=chat_id,
+            role="assistant",
+            content=answer
+        )
+    )
 
     db.commit()
 
 
-# --------------------------------------------------
+# ==================================================
 # CREATE CHAT
-# --------------------------------------------------
+# ==================================================
 
 @app.post("/chats")
 def create_chat(
@@ -850,10 +1116,20 @@ def create_chat(
     db: Session = Depends(get_db)
 ):
 
+    chat_id = request.chat_id.strip()
+    title = request.title.strip()
+
+    if not chat_id or not title:
+
+        raise HTTPException(
+            400,
+            "Chat ID and title are required"
+        )
+
     existing = (
         db.query(ChatSession)
         .filter(
-            ChatSession.id == request.chat_id
+            ChatSession.id == chat_id
         )
         .first()
     )
@@ -861,6 +1137,7 @@ def create_chat(
     if existing:
 
         if existing.user_id != user.id:
+
             raise HTTPException(
                 404,
                 "Chat not found"
@@ -872,23 +1149,34 @@ def create_chat(
         }
 
     chat = ChatSession(
-        id=request.chat_id,
+        id=chat_id,
         user_id=user.id,
-        title=request.title[:200]
+        title=title[:200]
     )
 
-    db.add(chat)
-    db.commit()
+    try:
 
-    return {
-        "success": True,
-        "chat_id": chat.id
-    }
+        db.add(chat)
+        db.commit()
+
+        return {
+            "success": True,
+            "chat_id": chat.id
+        }
+
+    except IntegrityError:
+
+        db.rollback()
+
+        raise HTTPException(
+            409,
+            "Chat already exists"
+        )
 
 
-# --------------------------------------------------
+# ==================================================
 # LIST USER CHATS
-# --------------------------------------------------
+# ==================================================
 
 @app.get("/chats")
 def get_chats(
@@ -911,16 +1199,17 @@ def get_chats(
         "chats": [
             {
                 "chat_id": chat.id,
-                "title": chat.title
+                "title": chat.title,
+                "created_at": chat.created_at
             }
             for chat in chats
         ]
     }
 
 
-# --------------------------------------------------
+# ==================================================
 # RENAME CHAT
-# --------------------------------------------------
+# ==================================================
 
 @app.patch("/chats/{chat_id}")
 def rename_chat(
@@ -937,6 +1226,7 @@ def rename_chat(
     )
 
     if not chat:
+
         raise HTTPException(
             404,
             "Chat not found"
@@ -945,6 +1235,7 @@ def rename_chat(
     title = request.title.strip()
 
     if not title:
+
         raise HTTPException(
             400,
             "Title cannot be empty"
@@ -960,9 +1251,9 @@ def rename_chat(
     }
 
 
-# --------------------------------------------------
+# ==================================================
 # DELETE CHAT
-# --------------------------------------------------
+# ==================================================
 
 @app.delete("/chats/{chat_id}")
 def delete_chat(
@@ -978,29 +1269,43 @@ def delete_chat(
     )
 
     if not chat:
+
         raise HTTPException(
             404,
             "Chat not found"
         )
 
-    db.query(ChatMessage).filter(
-        ChatMessage.chat_id == chat_id
-    ).delete(
-        synchronize_session=False
-    )
+    try:
 
-    db.delete(chat)
-    db.commit()
+        db.query(ChatMessage).filter(
+            ChatMessage.chat_id == chat_id
+        ).delete(
+            synchronize_session=False
+        )
 
-    return {
-        "success": True,
-        "deleted_chat": chat_id
-    }
+        db.delete(chat)
+        db.commit()
+
+        return {
+            "success": True,
+            "deleted_chat": chat_id
+        }
+
+    except Exception:
+
+        db.rollback()
+
+        logger.exception("Chat deletion failed")
+
+        raise HTTPException(
+            500,
+            "Could not delete chat"
+        )
 
 
-# --------------------------------------------------
+# ==================================================
 # NORMAL CHAT
-# --------------------------------------------------
+# ==================================================
 
 @app.post("/chat")
 async def chat(
@@ -1019,8 +1324,14 @@ async def chat(
 
         answer = await ask_ai(
             messages,
-            request.model
+            request.model.strip()
         )
+
+        if not answer:
+
+            raise RuntimeError(
+                "AI returned an empty response"
+            )
 
         save_chat_messages(
             db,
@@ -1030,7 +1341,8 @@ async def chat(
         )
 
         return {
-            "reply": answer
+            "reply": answer,
+            "chat_id": chat_session.id
         }
 
     except HTTPException:
@@ -1049,15 +1361,17 @@ async def chat(
 
         db.rollback()
 
+        logger.exception("Normal chat failed")
+
         raise HTTPException(
             502,
             "AI service or database is temporarily unavailable"
         )
 
 
-# --------------------------------------------------
+# ==================================================
 # STREAMING CHAT
-# --------------------------------------------------
+# ==================================================
 
 @app.post("/chat/stream")
 async def chat_stream(
@@ -1074,12 +1388,18 @@ async def chat_stream(
             user
         )
 
+        chat_id = chat_session.id
+
     except HTTPException:
         raise
 
     except Exception:
 
         db.rollback()
+
+        logger.exception(
+            "Could not prepare streaming chat"
+        )
 
         raise HTTPException(
             500,
@@ -1094,28 +1414,34 @@ async def chat_stream(
 
             async for chunk in ask_ai_stream(
                 messages,
-                request.model
+                request.model.strip()
             ):
+
+                if not chunk:
+                    continue
 
                 full_answer += chunk
 
                 yield (
                     "data: "
                     + json.dumps(
-                        {"content": chunk},
+                        {
+                            "content": chunk
+                        },
                         ensure_ascii=False
                     )
                     + "\n\n"
                 )
 
-            if not full_answer:
+            if not full_answer.strip():
+
                 raise ValueError(
                     "AI returned an empty response"
                 )
 
             save_chat_messages(
                 db,
-                chat_session.id,
+                chat_id,
                 request.message,
                 full_answer
             )
@@ -1125,6 +1451,10 @@ async def chat_stream(
         except Exception:
 
             db.rollback()
+
+            logger.exception(
+                "Streaming chat failed"
+            )
 
             yield (
                 "data: "
@@ -1151,9 +1481,9 @@ async def chat_stream(
     )
 
 
-# --------------------------------------------------
+# ==================================================
 # CHAT HISTORY
-# --------------------------------------------------
+# ==================================================
 
 @app.get("/history/{chat_id}")
 def get_history(
@@ -1169,6 +1499,7 @@ def get_history(
     )
 
     if not chat:
+
         raise HTTPException(
             404,
             "Chat not found"
@@ -1190,7 +1521,8 @@ def get_history(
         "messages": [
             {
                 "role": item.role,
-                "content": item.content
+                "content": item.content,
+                "created_at": item.created_at
             }
             for item in records
         ]
