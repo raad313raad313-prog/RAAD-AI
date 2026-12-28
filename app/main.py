@@ -1,4 +1,3 @@
-
 import os
 import json
 import re
@@ -10,7 +9,6 @@ from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from fastapi import Header
 from pydantic import BaseModel, Field
 
 from sqlalchemy import (
@@ -31,7 +29,7 @@ from app.auth import (
 app = FastAPI(
     title="RAAD AI",
     description="Personal AI Agent",
-    version="6.0.0"
+    version="6.0.1"
 )
 
 app.add_middleware(
@@ -42,12 +40,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 # WEB FILES
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+
 WEB_FILE = WEB_DIR / "index.html"
 MANIFEST_FILE = WEB_DIR / "manifest.json"
-SERVICE_WORKER_FILE = WEB_DIR / "sw.js"
+SERVICE_WORKER_FILE = WEB_DIR / "service-worker.js"
+ICONS_DIR = WEB_DIR / "icons"
 
+
+# DATABASE
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 
 if DATABASE_URL.startswith("postgres://"):
@@ -255,7 +258,7 @@ async def manifest():
     )
 
 
-@app.get("/sw.js")
+@app.get("/service-worker.js")
 async def service_worker():
     if not SERVICE_WORKER_FILE.exists():
         raise HTTPException(404, "Service worker not found")
@@ -267,6 +270,23 @@ async def service_worker():
             "Cache-Control": "no-cache",
             "Service-Worker-Allowed": "/"
         }
+    )
+
+
+@app.get("/icons/{icon_name}")
+async def app_icon(icon_name: str):
+    if icon_name not in ("icon-192.png", "icon-512.png"):
+        raise HTTPException(404, "Icon not found")
+
+    icon_file = ICONS_DIR / icon_name
+
+    if not icon_file.is_file():
+        raise HTTPException(404, "Icon file not found")
+
+    return FileResponse(
+        icon_file,
+        media_type="image/png",
+        headers={"Cache-Control": "public, max-age=86400"}
     )
 
 
