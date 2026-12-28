@@ -1,4 +1,3 @@
-
 """
 RAAD AI - Central News Sources Registry
 28 Afghan, regional, international and official news sources.
