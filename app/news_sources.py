@@ -1,13 +1,16 @@
+
 """
 RAAD AI - Central News Sources Registry
-All sources are registered here.
-Only sources with enabled=True are eligible for RSS collection.
+25 news sources: Afghan, regional, international and official.
+Enabled sources are eligible for RSS collection.
+Some feeds use Google News RSS when publishers do not offer
+a confirmed public RSS endpoint.
 """
 
 NEWS_SOURCES = [
-    # -------------------------------------------------
-    # AFGHANISTAN - RSS FEEDS
-    # -------------------------------------------------
+    # =================================================
+    # AFGHANISTAN - DIRECT RSS
+    # =================================================
     {
         "id": "tolonews",
         "name": "TOLOnews",
@@ -16,7 +19,7 @@ NEWS_SOURCES = [
         "languages": ["ps", "fa", "en"],
         "region": "Afghanistan",
         "enabled": True,
-        "feed_status": "discovered",
+        "feed_status": "needs_live_test",
     },
     {
         "id": "ariana_news",
@@ -26,7 +29,7 @@ NEWS_SOURCES = [
         "languages": ["en"],
         "region": "Afghanistan",
         "enabled": True,
-        "feed_status": "discovered",
+        "feed_status": "needs_live_test",
     },
     {
         "id": "khaama_press",
@@ -36,12 +39,8 @@ NEWS_SOURCES = [
         "languages": ["en"],
         "region": "Afghanistan",
         "enabled": True,
-        "feed_status": "discovered",
+        "feed_status": "working_previous_test",
     },
-
-    # -------------------------------------------------
-    # AFGHANISTAN - NEED RSS/API CONNECTION
-    # -------------------------------------------------
     {
         "id": "pajhwok",
         "name": "Pajhwok Afghan News",
@@ -49,63 +48,71 @@ NEWS_SOURCES = [
         "feed_url": "https://pajhwok.com/feed/",
         "languages": ["ps", "fa", "en"],
         "region": "Afghanistan",
-        "enabled": False,
+        "enabled": True,
         "feed_status": "needs_live_test",
     },
     {
-        "id": "azadi_radio",
-        "name": "Radio Azadi",
-        "website": "https://pa.azadiradio.com/",
-        "feed_url": None,
-        "languages": ["ps", "fa"],
+        "id": "etilaatroz",
+        "name": "Etilaatroz",
+        "website": "https://8am.media/",
+        "feed_url": "https://8am.media/feed/",
+        "languages": ["fa", "ps"],
         "region": "Afghanistan",
-        "enabled": False,
-        "feed_status": "needs_connection",
+        "enabled": True,
+        "feed_status": "needs_live_test",
     },
+
+    # =================================================
+    # AFGHANISTAN - GOOGLE NEWS RSS
+    # =================================================
     {
         "id": "bbc_pashto",
         "name": "BBC Pashto",
         "website": "https://www.bbc.com/pashto",
-        "feed_url": None,
+        "feed_url": "https://news.google.com/rss/search?q=site%3Abbc.com%2Fpashto&hl=ps&gl=AF&ceid=AF%3Aps",
         "languages": ["ps"],
         "region": "Afghanistan",
-        "enabled": False,
-        "feed_status": "needs_connection",
+        "enabled": True,
+        "feed_status": "aggregated_needs_test",
     },
     {
         "id": "voa_pashto",
         "name": "VOA Pashto",
         "website": "https://www.pashtovoa.com/",
-        "feed_url": None,
+        "feed_url": "https://news.google.com/rss/search?q=site%3Apashtovoa.com&hl=ps&gl=AF&ceid=AF%3Aps",
         "languages": ["ps"],
         "region": "Afghanistan",
-        "enabled": False,
-        "feed_status": "needs_connection",
+        "enabled": True,
+        "feed_status": "aggregated_needs_test",
     },
     {
         "id": "voa_dari",
         "name": "VOA Dari",
         "website": "https://www.darivoa.com/",
-        "feed_url": None,
+        "feed_url": "https://news.google.com/rss/search?q=site%3Adamvoa.com+OR+site%3Adarivoa.com&hl=fa&gl=AF&ceid=AF%3Afa",
         "languages": ["fa"],
         "region": "Afghanistan",
-        "enabled": False,
-        "feed_status": "needs_connection",
+        "enabled": True,
+        "feed_status": "aggregated_needs_test",
     },
+    {
+        "id": "radio_azadi",
+        "name": "Radio Azadi",
+        "website": "https://pa.azadiradio.com/",
+        "feed_url": "https://news.google.com/rss/search?q=site%3Aazadiradio.com+Afghanistan&hl=ps&gl=AF&ceid=AF%3Aps",
+        "languages": ["ps", "fa"],
+        "region": "Afghanistan",
+        "enabled": True,
+        "feed_status": "aggregated_needs_test",
+    },
+
+    # =================================================
+    # AFGHANISTAN - PENDING DIRECT CONNECTION
+    # =================================================
     {
         "id": "afghanistan_international",
         "name": "Afghanistan International",
         "website": "https://www.afintl.com/",
-        "feed_url": None,
-        "languages": ["ps", "fa"],
-        "region": "Afghanistan",
-        "enabled": False,
-        "feed_status": "needs_connection",
-    },
-    {
-        "id": "8am",
-        "name": "Etilaatroz",
-        "website": "https://8am.media/",
         "feed_url": None,
         "languages": ["ps", "fa"],
         "region": "Afghanistan",
@@ -122,95 +129,165 @@ NEWS_SOURCES = [
         "enabled": False,
         "feed_status": "needs_connection",
     },
+    {
+        "id": "amu_tv",
+        "name": "Amu TV",
+        "website": "https://amu.tv/",
+        "feed_url": None,
+        "languages": ["ps", "fa", "en"],
+        "region": "Afghanistan",
+        "enabled": False,
+        "feed_status": "needs_connection",
+    },
+    {
+        "id": "hasht_e_subh",
+        "name": "Hasht-e Subh",
+        "website": "https://8am.media/",
+        "feed_url": None,
+        "languages": ["fa", "ps"],
+        "region": "Afghanistan",
+        "enabled": False,
+        "feed_status": "needs_connection",
+    },
+    {
+        "id": "kabulnow",
+        "name": "KabulNow",
+        "website": "https://kabulnow.com/",
+        "feed_url": None,
+        "languages": ["en", "fa"],
+        "region": "Afghanistan",
+        "enabled": False,
+        "feed_status": "needs_connection",
+    },
 
-    # -------------------------------------------------
+    # =================================================
     # INTERNATIONAL NEWS AGENCIES
-    # -------------------------------------------------
+    # =================================================
     {
         "id": "reuters",
         "name": "Reuters",
         "website": "https://www.reuters.com/",
-        "feed_url": None,
+        "feed_url": "https://news.google.com/rss/search?q=site%3Areuters.com&hl=en-US&gl=US&ceid=US%3Aen",
         "languages": ["en"],
         "region": "International",
-        "enabled": False,
-        "feed_status": "needs_connection",
+        "enabled": True,
+        "feed_status": "aggregated_needs_test",
     },
     {
         "id": "associated_press",
-        "name": "Associated Press (AP)",
+        "name": "Associated Press",
         "website": "https://apnews.com/",
-        "feed_url": None,
+        "feed_url": "https://news.google.com/rss/search?q=site%3Aapnews.com&hl=en-US&gl=US&ceid=US%3Aen",
         "languages": ["en"],
         "region": "International",
-        "enabled": False,
-        "feed_status": "needs_connection",
+        "enabled": True,
+        "feed_status": "aggregated_needs_test",
     },
     {
         "id": "afp",
-        "name": "Agence France-Presse (AFP)",
+        "name": "Agence France-Presse",
         "website": "https://www.afp.com/",
-        "feed_url": None,
+        "feed_url": "https://news.google.com/rss/search?q=site%3Aafp.com&hl=en-US&gl=US&ceid=US%3Aen",
         "languages": ["en", "fr"],
         "region": "International",
-        "enabled": False,
-        "feed_status": "needs_connection",
+        "enabled": True,
+        "feed_status": "aggregated_needs_test",
     },
 
-    # -------------------------------------------------
-    # INTERNATIONAL BROADCASTERS
-    # -------------------------------------------------
+    # =================================================
+    # INTERNATIONAL BROADCASTERS - DIRECT RSS
+    # =================================================
     {
         "id": "bbc_world",
-        "name": "BBC News",
+        "name": "BBC News World",
         "website": "https://www.bbc.com/news",
-        "feed_url": None,
+        "feed_url": "https://feeds.bbci.co.uk/news/world/rss.xml",
         "languages": ["en"],
         "region": "International",
-        "enabled": False,
-        "feed_status": "needs_connection",
+        "enabled": True,
+        "feed_status": "discovered_needs_live_test",
     },
     {
         "id": "aljazeera",
         "name": "Al Jazeera",
         "website": "https://www.aljazeera.com/",
-        "feed_url": None,
-        "languages": ["en", "ar"],
+        "feed_url": "https://www.aljazeera.com/xml/rss/all.xml",
+        "languages": ["en"],
         "region": "International",
-        "enabled": False,
-        "feed_status": "needs_connection",
+        "enabled": True,
+        "feed_status": "discovered_needs_live_test",
     },
     {
         "id": "dw",
         "name": "Deutsche Welle",
         "website": "https://www.dw.com/",
-        "feed_url": None,
-        "languages": ["en", "de", "fa"],
+        "feed_url": "https://rss.dw.com/xml/rss-en-all",
+        "languages": ["en"],
         "region": "International",
-        "enabled": False,
-        "feed_status": "needs_connection",
+        "enabled": True,
+        "feed_status": "discovered_needs_live_test",
     },
     {
         "id": "france24",
         "name": "France 24",
         "website": "https://www.france24.com/",
-        "feed_url": None,
-        "languages": ["en", "fr", "ar"],
+        "feed_url": "https://www.france24.com/en/rss",
+        "languages": ["en", "fr"],
         "region": "International",
-        "enabled": False,
-        "feed_status": "needs_connection",
+        "enabled": True,
+        "feed_status": "discovered_needs_live_test",
+    },
+    {
+        "id": "euronews",
+        "name": "Euronews",
+        "website": "https://www.euronews.com/",
+        "feed_url": "https://www.euronews.com/rss",
+        "languages": ["en"],
+        "region": "International",
+        "enabled": True,
+        "feed_status": "discovered_needs_live_test",
+    },
+    {
+        "id": "the_guardian",
+        "name": "The Guardian",
+        "website": "https://www.theguardian.com/",
+        "feed_url": "https://www.theguardian.com/world/rss",
+        "languages": ["en"],
+        "region": "International",
+        "enabled": True,
+        "feed_status": "discovered_needs_live_test",
+    },
+    {
+        "id": "npr",
+        "name": "NPR",
+        "website": "https://www.npr.org/",
+        "feed_url": "https://feeds.npr.org/1001/rss.xml",
+        "languages": ["en"],
+        "region": "International",
+        "enabled": True,
+        "feed_status": "discovered_needs_live_test",
+    },
+    {
+        "id": "sky_news",
+        "name": "Sky News",
+        "website": "https://news.sky.com/",
+        "feed_url": "https://feeds.skynews.com/feeds/rss/world.xml",
+        "languages": ["en"],
+        "region": "International",
+        "enabled": True,
+        "feed_status": "discovered_needs_live_test",
     },
 
-    # -------------------------------------------------
-    # OFFICIAL INTERNATIONAL ORGANIZATIONS
-    # -------------------------------------------------
+    # =================================================
+    # OFFICIAL INTERNATIONAL ORGANIZATIONS - PENDING
+    # =================================================
     {
         "id": "un_news",
         "name": "UN News",
         "website": "https://news.un.org/",
         "feed_url": None,
-        "languages": ["en", "ar", "fa"],
-        "region": "International",
+        "languages": ["en", "ar"],
+        "region": "Official",
         "enabled": False,
         "feed_status": "needs_connection",
     },
@@ -220,7 +297,7 @@ NEWS_SOURCES = [
         "website": "https://www.who.int/news",
         "feed_url": None,
         "languages": ["en"],
-        "region": "International",
+        "region": "Official",
         "enabled": False,
         "feed_status": "needs_connection",
     },
@@ -230,20 +307,15 @@ NEWS_SOURCES = [
         "website": "https://www.unicef.org/press-releases",
         "feed_url": None,
         "languages": ["en"],
-        "region": "International",
+        "region": "Official",
         "enabled": False,
         "feed_status": "needs_connection",
     },
 ]
 
 
-def get_sources(
-    region=None,
-    language=None,
-    enabled_only=False,
-):
+def get_sources(region=None, language=None, enabled_only=False):
     """Return news sources with optional filters."""
-
     results = []
 
     for source in NEWS_SOURCES:
@@ -284,7 +356,6 @@ def get_source_by_id(source_id):
     for source in NEWS_SOURCES:
         if source["id"] == source_id:
             return source.copy()
-
     return None
 
 
