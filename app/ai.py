@@ -1,10 +1,20 @@
-
 import os
 import json
 import httpx
 
 
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
+
+WEB_SEARCH_TOOLS = [
+    {
+        "type": "openrouter:web_search",
+        "parameters": {
+            "engine": "auto",
+            "max_uses": 2,
+            "max_total_results": 8
+        }
+    }
+]
 
 
 def get_headers():
@@ -31,7 +41,8 @@ async def ask_ai(messages: list, model: str):
         "model": model,
         "messages": messages,
         "temperature": 0.7,
-        "max_tokens": 2048
+        "max_tokens": 2048,
+        "tools": WEB_SEARCH_TOOLS
     }
 
     async with httpx.AsyncClient(timeout=120) as client:
@@ -58,7 +69,8 @@ async def ask_ai_stream(messages: list, model: str):
         "messages": messages,
         "temperature": 0.7,
         "max_tokens": 2048,
-        "stream": True
+        "stream": True,
+        "tools": WEB_SEARCH_TOOLS
     }
 
     async with httpx.AsyncClient(timeout=120) as client:
