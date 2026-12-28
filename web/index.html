@@ -4,41 +4,67 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070d19">
 <title>RAAD AI</title>
+
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;color:#eef5ff;font-family:Arial,sans-serif;
- background:radial-gradient(ellipse at 15% 15%,#123e65,transparent 45%),
+ background:
+ radial-gradient(ellipse at 15% 15%,#123e65,transparent 45%),
  radial-gradient(ellipse at 85% 80%,#39205e,transparent 45%),#070d19
 }
-.app{display:flex;height:100vh;overflow:hidden}
+button{font-family:inherit}
+.app{display:flex;height:100dvh;overflow:hidden}
 .sidebar{
- width:270px;padding:18px;background:rgba(10,20,38,.58);
- border-left:1px solid #ffffff20;backdrop-filter:blur(25px);
+ width:280px;padding:18px;background:rgba(10,20,38,.62);
+ border-left:1px solid #ffffff20;
+ backdrop-filter:blur(25px);
  -webkit-backdrop-filter:blur(25px);
- display:flex;flex-direction:column;gap:15px
+ display:flex;flex-direction:column;gap:15px;
+ flex-shrink:0
 }
-.logo{font-size:23px;font-weight:bold}
+.logo{font-size:23px;font-weight:bold;letter-spacing:.5px}
 .logo span{color:#56d8ff}
 .new{
  padding:13px;border-radius:13px;color:white;
- background:#41b4ff20;border:1px solid #64d2ff55;
+ background:linear-gradient(120deg,#41b4ff30,#9b78ff25);
+ border:1px solid #64d2ff55;cursor:pointer;font-size:15px
+}
+.new:hover{background:#41b4ff45}
+.history-title{color:#91a7c0;font-size:13px}
+.history{
+ overflow-y:auto;display:flex;flex-direction:column;gap:8px
+}
+.chat-item{
+ display:flex;align-items:center;gap:5px;
+ padding:9px;border-radius:11px;
+ background:#ffffff0b;border:1px solid transparent
+}
+.chat-item.active,.chat-item:hover{
+ background:#5abfff20;border-color:#64d2ff25
+}
+.chat-name{
+ flex:1;min-width:0;overflow:hidden;
+ white-space:nowrap;text-overflow:ellipsis;
+ color:#d8e5f5;font-size:14px;cursor:pointer;
+ background:none;border:0;text-align:right;padding:5px
+}
+.chat-actions{display:flex;gap:3px}
+.action{
+ width:30px;height:30px;border:0;border-radius:8px;
+ background:#ffffff0c;color:#a9c3df;
  cursor:pointer;font-size:15px
 }
-.history-title{color:#91a7c0;font-size:13px}
-.history{overflow-y:auto;display:flex;flex-direction:column;gap:7px}
-.chat-item{
- padding:11px;border-radius:10px;color:#d8e5f5;
- background:#ffffff0b;cursor:pointer;white-space:nowrap;
- overflow:hidden;text-overflow:ellipsis;font-size:14px
-}
-.chat-item.active,.chat-item:hover{background:#5abfff25}
+.action:hover{background:#ffffff25;color:white}
+.action.delete:hover{background:#ff454530;color:#ff8585}
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
 .top{
  height:65px;padding:0 20px;display:flex;align-items:center;
- gap:14px;background:#ffffff0b;border-bottom:1px solid #ffffff20;
- backdrop-filter:blur(20px)
+ gap:14px;background:#ffffff0b;
+ border-bottom:1px solid #ffffff20;
+ backdrop-filter:blur(20px);flex-shrink:0
 }
 .menu{display:none;background:none;border:0;color:white;font-size:24px}
 .status{margin-right:auto;color:#62e6a2;font-size:12px}
@@ -48,24 +74,29 @@ body{
 }
 .welcome{text-align:center;margin:auto 0}
 .welcome h1{
- font-size:34px;background:linear-gradient(90deg,#fff,#62d9ff,#b69aff);
+ font-size:34px;
+ background:linear-gradient(90deg,#fff,#62d9ff,#b69aff);
  -webkit-background-clip:text;color:transparent
 }
 .welcome p{color:#9aacc4}
-.messages{width:100%;max-width:800px;display:flex;flex-direction:column;gap:18px}
+.messages{
+ width:100%;max-width:800px;
+ display:flex;flex-direction:column;gap:18px
+}
 .msg{
  max-width:85%;padding:14px 17px;line-height:1.9;
  white-space:pre-wrap;overflow-wrap:anywhere;
- border:1px solid #ffffff20;backdrop-filter:blur(18px);
- border-radius:18px
+ border:1px solid #ffffff20;
+ backdrop-filter:blur(18px);border-radius:18px
 }
 .user{align-self:flex-start;background:#2a91dc33}
 .ai{align-self:flex-end;background:#ffffff13}
-.composer-wrap{padding:15px 16px 22px}
+.composer-wrap{padding:15px 16px 22px;flex-shrink:0}
 .composer{
- max-width:800px;margin:auto;display:flex;align-items:center;gap:10px;
- padding:9px 12px;border-radius:22px;
- background:#ffffff16;border:1px solid #a0d2ff40;
+ max-width:800px;margin:auto;display:flex;
+ align-items:center;gap:10px;padding:9px 12px;
+ border-radius:22px;background:#ffffff16;
+ border:1px solid #a0d2ff40;
  box-shadow:0 8px 35px #0005,inset 0 1px 1px #ffffff20;
  backdrop-filter:blur(25px)
 }
@@ -82,56 +113,69 @@ textarea::placeholder{color:#91a4bb}
 }
 .send:disabled{opacity:.5}
 .note{text-align:center;color:#71849d;font-size:11px;margin-top:10px}
+.empty-history{
+ text-align:center;color:#71849d;font-size:13px;padding:15px
+}
 @media(max-width:650px){
  .sidebar{
  position:absolute;z-index:5;top:65px;bottom:0;right:0;
- transform:translateX(105%);transition:.25s;width:270px
+ transform:translateX(105%);transition:.25s;width:280px
  }
  .sidebar.open{transform:translateX(0)}
  .menu{display:block}
  .welcome h1{font-size:27px}
  .msg{max-width:94%}
+ .chat-actions{gap:2px}
 }
 </style>
 </head>
+
 <body>
 <div class="app">
- <aside class="sidebar" id="sidebar">
+
+<aside class="sidebar" id="sidebar">
+ <div class="logo">RAAD <span>AI</span></div>
+
+ <button class="new" onclick="newChat()">＋ نوی چټ</button>
+
+ <div class="history-title">د خبرو تاریخچه</div>
+ <div class="history" id="history"></div>
+</aside>
+
+<main class="main">
+
+ <header class="top">
+  <button class="menu" onclick="toggleSidebar()">☰</button>
   <div class="logo">RAAD <span>AI</span></div>
-  <button class="new" onclick="newChat()">＋ نوی چټ</button>
-  <div class="history-title">د خبرو تاریخچه</div>
-  <div class="history" id="history"></div>
- </aside>
+  <div class="status">● آنلاین</div>
+ </header>
 
- <main class="main">
-  <header class="top">
-   <button class="menu" onclick="toggleSidebar()">☰</button>
-   <div class="logo">RAAD <span>AI</span></div>
-   <div class="status">● آنلاین</div>
-  </header>
-
-  <section class="content" id="content">
-   <div class="welcome" id="welcome">
-    <h1>ښه راغلاست RAAD AI ته</h1>
-    <p>څه ډول مرسته درسره وکړم؟</p>
-   </div>
-   <div class="messages" id="messages"></div>
-  </section>
-
-  <div class="composer-wrap">
-   <div class="composer">
-    <textarea id="input" rows="1"
-     placeholder="خپله پوښتنه ولیکئ..."
-     onkeydown="handleKey(event)"></textarea>
-    <button class="send" id="send" onclick="sendMessage()">↑</button>
-   </div>
-   <div class="note">RAAD AI · ستا شخصي هوښیار مرستیال</div>
+ <section class="content" id="content">
+  <div class="welcome" id="welcome">
+   <h1>ښه راغلاست RAAD AI ته</h1>
+   <p>څه ډول مرسته درسره وکړم؟</p>
   </div>
- </main>
+  <div class="messages" id="messages"></div>
+ </section>
+
+ <div class="composer-wrap">
+  <div class="composer">
+   <textarea id="input" rows="1"
+    placeholder="خپله پوښتنه ولیکئ..."
+    onkeydown="handleKey(event)"></textarea>
+
+   <button class="send" id="send"
+    onclick="sendMessage()">↑</button>
+  </div>
+  <div class="note">RAAD AI · ستا شخصي هوښیار مرستیال</div>
+ </div>
+
+</main>
 </div>
 
 <script>
 const API="https://raad-ai-gkin.onrender.com";
+
 let chats=JSON.parse(localStorage.getItem("raad_chats")||"[]");
 let currentId=null;
 let busy=false;
@@ -145,39 +189,67 @@ function currentChat(){
  return chats.find(c=>c.id===currentId);
 }
 
-function newChat(){
+function makeId(){
+ return Date.now().toString()+Math.random().toString(36).slice(2,8);
+}
+
+// CREATE NEW CHAT
+async function newChat(){
+ if(busy)return;
+
  const chat={
-  id:Date.now().toString()+Math.random().toString(36).slice(2,7),
+  id:makeId(),
   title:"نوی چټ",
   messages:[]
  };
+
  chats.unshift(chat);
  currentId=chat.id;
  save();
  render();
+
  document.getElementById("input").focus();
  document.getElementById("sidebar").classList.remove("open");
+
+ try{
+  await fetch(API+"/chats",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    chat_id:chat.id,
+    title:chat.title
+   })
+  });
+ }catch(error){
+  console.log("Chat will be created when first message is sent.");
+ }
 }
 
 function toggleSidebar(){
  document.getElementById("sidebar").classList.toggle("open");
 }
 
+// SELECT CHAT
 async function selectChat(id){
  currentId=id;
  const token=++loadToken;
  render();
+
  document.getElementById("sidebar").classList.remove("open");
 
  const chat=currentChat();
  if(!chat)return;
 
  try{
-  const response=await fetch(API+"/history/"+encodeURIComponent(id));
+  const response=await fetch(
+   API+"/history/"+encodeURIComponent(id)
+  );
+
   if(!response.ok)throw new Error("History unavailable");
+
   const data=await response.json();
 
-  if(token!==loadToken || currentId!==id)return;
+  if(token!==loadToken||currentId!==id)return;
 
   if(Array.isArray(data.messages)){
    chat.messages=data.messages;
@@ -185,19 +257,120 @@ async function selectChat(id){
    render();
   }
  }catch(error){
-  console.log("Using locally saved chat history");
+  console.log("Using locally saved history.");
  }
 }
 
+// RENAME CHAT
+async function renameChat(id){
+ const chat=chats.find(c=>c.id===id);
+ if(!chat)return;
+
+ const title=prompt("د چټ نوی نوم ولیکئ:",chat.title);
+
+ if(title===null)return;
+
+ const newTitle=title.trim();
+ if(!newTitle){
+  alert("نوم تش نه شي پاتې کېدای.");
+  return;
+ }
+
+ try{
+  const response=await fetch(
+   API+"/chats/"+encodeURIComponent(id),
+   {
+    method:"PATCH",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({title:newTitle})
+   }
+  );
+
+  if(!response.ok)throw new Error("Rename failed");
+
+  chat.title=newTitle.slice(0,200);
+  save();
+  render();
+
+ }catch(error){
+  alert("د نوم بدلولو پر مهال ستونزه رامنځته شوه.");
+ }
+}
+
+// DELETE CHAT
+async function deleteChat(id){
+ const chat=chats.find(c=>c.id===id);
+ if(!chat)return;
+
+ if(!confirm("ایا غواړې دا چټ او ټول پیغامونه یې حذف کړې؟")){
+  return;
+ }
+
+ try{
+  const response=await fetch(
+   API+"/chats/"+encodeURIComponent(id),
+   {method:"DELETE"}
+  );
+
+  if(!response.ok)throw new Error("Delete failed");
+
+  chats=chats.filter(c=>c.id!==id);
+
+  if(currentId===id){
+   currentId=chats.length?chats[0].id:null;
+   loadToken++;
+  }
+
+  save();
+  render();
+
+  if(currentId)await selectChat(currentId);
+
+ }catch(error){
+  alert("چټ حذف نه شو. بیا هڅه وکړه.");
+ }
+}
+
+// RENDER INTERFACE
 function render(){
  const list=document.getElementById("history");
  list.innerHTML="";
 
+ if(!chats.length){
+  const empty=document.createElement("div");
+  empty.className="empty-history";
+  empty.textContent="تر اوسه کوم چټ نشته";
+  list.appendChild(empty);
+ }
+
  chats.forEach(chat=>{
   const item=document.createElement("div");
-  item.className="chat-item"+(chat.id===currentId?" active":"");
-  item.textContent=chat.title;
-  item.onclick=()=>selectChat(chat.id);
+  item.className="chat-item"+(
+   chat.id===currentId?" active":""
+  );
+
+  const name=document.createElement("button");
+  name.className="chat-name";
+  name.textContent=chat.title;
+  name.onclick=()=>selectChat(chat.id);
+
+  const actions=document.createElement("div");
+  actions.className="chat-actions";
+
+  const rename=document.createElement("button");
+  rename.className="action";
+  rename.title="Rename Chat";
+  rename.textContent="✎";
+  rename.onclick=()=>renameChat(chat.id);
+
+  const del=document.createElement("button");
+  del.className="action delete";
+  del.title="Delete Chat";
+  del.textContent="×";
+  del.onclick=()=>deleteChat(chat.id);
+
+  actions.append(rename,del);
+  item.append(name,actions);
   list.appendChild(item);
  });
 
@@ -211,7 +384,9 @@ function render(){
  if(chat){
   chat.messages.forEach(m=>{
    const div=document.createElement("div");
-   div.className="msg "+(m.role==="user"?"user":"ai");
+   div.className="msg "+(
+    m.role==="user"?"user":"ai"
+   );
    div.textContent=m.content;
    box.appendChild(div);
   });
@@ -221,24 +396,39 @@ function render(){
  content.scrollTop=content.scrollHeight;
 }
 
+// SEND MESSAGE
 async function sendMessage(){
  const input=document.getElementById("input");
  const text=input.value.trim();
+
  if(!text||busy)return;
 
- if(!currentChat())newChat();
+ if(!currentChat()){
+  const chat={
+   id:makeId(),
+   title:"نوی چټ",
+   messages:[]
+  };
+  chats.unshift(chat);
+  currentId=chat.id;
+ }
 
  const chat=currentChat();
  const previousHistory=chat.messages.slice(-20);
+ const firstMessage=chat.messages.length===0;
 
- chat.messages.push({role:"user",content:text});
+ chat.messages.push({
+  role:"user",
+  content:text
+ });
 
- if(chat.messages.length===1){
+ if(firstMessage){
   chat.title=text.slice(0,30);
  }
 
  input.value="";
  busy=true;
+
  document.getElementById("send").disabled=true;
  save();
  render();
@@ -249,6 +439,18 @@ async function sendMessage(){
  document.getElementById("messages").appendChild(waiting);
 
  try{
+  // SAVE CHAT TITLE
+  if(firstMessage){
+   await fetch(API+"/chats",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+     chat_id:chat.id,
+     title:chat.title
+    })
+   });
+  }
+
   const response=await fetch(API+"/chat",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
@@ -263,7 +465,11 @@ async function sendMessage(){
   if(!response.ok)throw new Error("Server error");
 
   const data=await response.json();
-  chat.messages.push({role:"assistant",content:data.reply});
+
+  chat.messages.push({
+   role:"assistant",
+   content:data.reply
+  });
 
  }catch(error){
   chat.messages.push({
@@ -274,8 +480,10 @@ async function sendMessage(){
 
  busy=false;
  document.getElementById("send").disabled=false;
+
  save();
  render();
+ input.focus();
 }
 
 function handleKey(event){
@@ -285,12 +493,46 @@ function handleKey(event){
  }
 }
 
-if(chats.length){
- currentId=chats[0].id;
- selectChat(currentId);
-}else{
- render();
+// LOAD SAVED CHATS
+async function loadChats(){
+ try{
+  const response=await fetch(API+"/chats");
+
+  if(!response.ok)throw new Error("Could not load chats");
+
+  const data=await response.json();
+
+  if(Array.isArray(data.chats)){
+   data.chats.forEach(saved=>{
+    let chat=chats.find(c=>c.id===saved.chat_id);
+
+    if(!chat){
+     chats.push({
+      id:saved.chat_id,
+      title:saved.title,
+      messages:[]
+     });
+    }else{
+     chat.title=saved.title;
+    }
+   });
+  }
+ }catch(error){
+  console.log("Using local chat list.");
+ }
+
+ chats.sort((a,b)=>b.id.localeCompare(a.id));
+
+ if(chats.length){
+  currentId=chats[0].id;
+  save();
+  await selectChat(currentId);
+ }else{
+  render();
+ }
 }
+
+loadChats();
 </script>
 </body>
 </html>
