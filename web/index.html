@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAAD AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0b1020;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 20px;
+    background: #111a30;
+    border-bottom: 1px solid #26334d;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    color: #55d6be;
+}
+
+header p {
+    color: #aab5ca;
+}
+
+main {
+    max-width: 850px;
+    margin: auto;
+    padding: 20px;
+}
+
+#messages {
+    min-height: 55vh;
+    padding: 15px;
+}
+
+.message {
+    padding: 14px;
+    margin: 12px 0;
+    border-radius: 12px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.user {
+    background: #173b53;
+}
+
+.ai {
+    background: #19243a;
+}
+
+.controls {
+    position: sticky;
+    bottom: 0;
+    background: #0b1020;
+    padding: 15px;
+}
+
+input, textarea, button {
+    width: 100%;
+    padding: 14px;
+    margin: 6px 0;
+    border-radius: 10px;
+    border: 1px solid #34445f;
+    background: #151f34;
+    color: white;
+    font-size: 16px;
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+button {
+    background: #16a995;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>RAAD AI</h1>
+    <p>Your Personal AI Assistant</p>
+</header>
+
+<main>
+    <div id="messages">
+        <div class="message ai">
+            سلام! زه RAAD AI یم. څه مرسته درسره وکړم؟
+        </div>
+    </div>
+
+    <div class="controls">
+        <input id="api" type="url"
+        placeholder="Backend API URL">
+
+        <input id="model"
+        placeholder="NVIDIA Model ID">
+
+        <textarea id="message"
+        placeholder="خپل پیغام ولیکه..."></textarea>
+
+        <button id="send" onclick="sendMessage()">
+            Send Message
+        </button>
+    </div>
+</main>
+
+<script>
+async function sendMessage() {
+    const api = document.getElementById("api").value.trim();
+    const model = document.getElementById("model").value.trim();
+    const input = document.getElementById("message");
+    const messages = document.getElementById("messages");
+    const button = document.getElementById("send");
+
+    const message = input.value.trim();
+
+    if (!api || !model || !message) {
+        alert("API URL، Model او Message بشپړ کړه.");
+        return;
+    }
+
+    const userMessage = document.createElement("div");
+    userMessage.className = "message user";
+    userMessage.textContent = message;
+    messages.appendChild(userMessage);
+
+    input.value = "";
+    button.disabled = true;
+    button.textContent = "Thinking...";
+
+    const reply = document.createElement("div");
+    reply.className = "message ai";
+    reply.textContent = "ځواب ترلاسه کېږي...";
+    messages.appendChild(reply);
+
+    try {
+        const response = await fetch(
+            api.replace(/\/$/, "") + "/chat",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: message,
+                    model: model
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Request failed");
+        }
+
+        reply.textContent = data.reply;
+
+    } catch (error) {
+        reply.textContent = "تېروتنه: " + error.message;
+    }
+
+    button.disabled = false;
+    button.textContent = "Send Message";
+    messages.scrollTop = messages.scrollHeight;
+}
+</script>
+
+</body>
+</html>
