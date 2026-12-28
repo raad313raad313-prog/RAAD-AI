@@ -20,7 +20,7 @@ from app.ai import ask_ai
 app = FastAPI(
     title="RAAD AI",
     description="Personal AI Agent",
-    version="2.0.0"
+    version="3.0.0"
 )
 
 app.add_middleware(
@@ -37,20 +37,15 @@ WEB_FILE = (
     / "index.html"
 )
 
-# DATABASE CONNECTION
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace(
-        "postgres://",
-        "postgresql+psycopg://",
-        1
+        "postgres://", "postgresql+psycopg://", 1
     )
 elif DATABASE_URL.startswith("postgresql://"):
     DATABASE_URL = DATABASE_URL.replace(
-        "postgresql://",
-        "postgresql+psycopg://",
-        1
+        "postgresql://", "postgresql+psycopg://", 1
     )
 
 engine = (
@@ -66,7 +61,19 @@ SessionLocal = (
 )
 
 
-# DATABASE TABLE
+# CHAT SESSIONS TABLE
+class ChatSession(Base):
+    __tablename__ = "chat_sessions"
+
+    id = Column(String(100), primary_key=True)
+    title = Column(String(200), default="نوی چټ", nullable=False)
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
+
+
+# CHAT MESSAGES TABLE
 class ChatMessage(Base):
     __tablename__ = "chat_messages"
 
@@ -80,7 +87,6 @@ class ChatMessage(Base):
     )
 
 
-# CREATE DATABASE TABLES
 @app.on_event("startup")
 def startup():
     if engine is None:
@@ -96,6 +102,15 @@ class ChatRequest(BaseModel):
     history: list[dict] = Field(default_factory=list)
 
 
+class NewChatRequest(BaseModel):
+    chat_id: str
+    title: str = "نوی چټ"
+
+
+class RenameChatRequest(BaseModel):
+    title: str
+
+
 @app.get("/")
 async def home():
     if not WEB_FILE.exists():
@@ -109,12 +124,134 @@ async def health():
     return {"status": "healthy"}
 
 
+# CREATE NEW CHAT
+@app.post("/chats")
+def create_chat(request: NewChatRequest):
+    db = SessionLocal()
+
+    try:
+        existing = db.query(ChatSession).filter(
+            ChatSession.id == request.chat_id
+        ).first()
+
+        if existing:
+            return {"success": True, "chat_id": existing.id}
+
+        new_chat = ChatSession(
+            id=request.chat_id,
+            title=request.title
+        )
+
+        db.add(new_chat)
+        db.commit()
+
+        return {"success": True, "chat_id": request.chat_id}
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(500, "Could not create chat")
+
+    finally:
+        db.close()
+
+
+# GET ALL CHATS
+@app.get("/chats")
+def get_chats():
+    db = SessionLocal()
+
+    try:
+        chats = (
+            db.query(ChatSession)
+            .order_by(ChatSession.created_at.desc())
+            .all()
+        )
+
+        return {
+            "chats": [
+                {
+                    "chat_id": chat.id,
+                    "title": chat.title
+                }
+                for chat in chats
+            ]
+        }
+
+    finally:
+        db.close()
+
+
+# RENAME CHAT
+@app.patch("/chats/{chat_id}")
+def rename_chat(chat_id: str, request: RenameChatRequest):
+    db = SessionLocal()
+
+    try:
+        chat = db.query(ChatSession).filter(
+            ChatSession.id == chat_id
+        ).first()
+
+        if not chat:
+            raise HTTPException(404, "Chat not found")
+
+        title = request.title.strip()
+
+        if not title:
+            raise HTTPException(400, "Title cannot be empty")
+
+        chat.title = title[:200]
+        db.commit()
+
+        return {"success": True, "title": chat.title}
+
+    finally:
+        db.close()
+
+
+# DELETE CHAT AND ITS MESSAGES
+@app.delete("/chats/{chat_id}")
+def delete_chat(chat_id: str):
+    db = SessionLocal()
+
+    try:
+        db.query(ChatMessage).filter(
+            ChatMessage.chat_id == chat_id
+        ).delete(synchronize_session=False)
+
+        db.query(ChatSession).filter(
+            ChatSession.id == chat_id
+        ).delete(synchronize_session=False)
+
+        db.commit()
+
+        return {"success": True, "deleted_chat": chat_id}
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(500, "Could not delete chat")
+
+    finally:
+        db.close()
+
+
 # SEND MESSAGE AND SAVE IT
 @app.post("/chat")
 async def chat(request: ChatRequest):
     db = SessionLocal()
 
     try:
+        session = db.query(ChatSession).filter(
+            ChatSession.id == request.chat_id
+        ).first()
+
+        if not session:
+            session = ChatSession(
+                id=request.chat_id,
+                title=request.message[:45] or "نوی چټ"
+            )
+            db.add(session)
+            db.flush()
+
         messages = [
             {
                 "role": "system",
