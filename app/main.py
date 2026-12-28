@@ -1,11 +1,12 @@
 
 import os
+import json
 from pathlib import Path
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from sqlalchemy import (
@@ -14,13 +15,13 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-from app.ai import ask_ai
+from app.ai import ask_ai, ask_ai_stream
 
 
 app = FastAPI(
     title="RAAD AI",
     description="Personal AI Agent",
-    version="3.0.0"
+    version="4.0.0"
 )
 
 app.add_middleware(
@@ -61,7 +62,6 @@ SessionLocal = (
 )
 
 
-# CHAT SESSIONS TABLE
 class ChatSession(Base):
     __tablename__ = "chat_sessions"
 
@@ -73,7 +73,6 @@ class ChatSession(Base):
     )
 
 
-# CHAT MESSAGES TABLE
 class ChatMessage(Base):
     __tablename__ = "chat_messages"
 
@@ -124,7 +123,6 @@ async def health():
     return {"status": "healthy"}
 
 
-# CREATE NEW CHAT
 @app.post("/chats")
 def create_chat(request: NewChatRequest):
     db = SessionLocal()
@@ -155,7 +153,6 @@ def create_chat(request: NewChatRequest):
         db.close()
 
 
-# GET ALL CHATS
 @app.get("/chats")
 def get_chats():
     db = SessionLocal()
@@ -181,7 +178,6 @@ def get_chats():
         db.close()
 
 
-# RENAME CHAT
 @app.patch("/chats/{chat_id}")
 def rename_chat(chat_id: str, request: RenameChatRequest):
     db = SessionLocal()
@@ -208,7 +204,6 @@ def rename_chat(chat_id: str, request: RenameChatRequest):
         db.close()
 
 
-# DELETE CHAT AND ITS MESSAGES
 @app.delete("/chats/{chat_id}")
 def delete_chat(chat_id: str):
     db = SessionLocal()
@@ -234,7 +229,7 @@ def delete_chat(chat_id: str):
         db.close()
 
 
-# SEND MESSAGE AND SAVE IT
+# NORMAL CHAT
 @app.post("/chat")
 async def chat(request: ChatRequest):
     db = SessionLocal()
@@ -311,7 +306,111 @@ async def chat(request: ChatRequest):
         db.close()
 
 
-# GET SAVED CHAT HISTORY
+# STREAMING CHAT
+@app.post("/chat/stream")
+async def chat_stream(request: ChatRequest):
+
+    async def generate():
+        db = SessionLocal()
+
+        try:
+            session = db.query(ChatSession).filter(
+                ChatSession.id == request.chat_id
+            ).first()
+
+            if not session:
+                session = ChatSession(
+                    id=request.chat_id,
+                    title=request.message[:45] or "نوی چټ"
+                )
+                db.add(session)
+                db.flush()
+
+            messages = [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are RAAD AI, a helpful personal AI assistant. "
+                        "Respond in the user's language. "
+                        "Be accurate, clear and helpful."
+                    )
+                }
+            ]
+
+            for item in request.history[-20:]:
+                if (
+                    item.get("role") in ["user", "assistant"]
+                    and isinstance(item.get("content"), str)
+                ):
+                    messages.append({
+                        "role": item["role"],
+                        "content": item["content"]
+                    })
+
+            messages.append({
+                "role": "user",
+                "content": request.message
+            })
+
+            full_answer = ""
+
+            async for chunk in ask_ai_stream(
+                messages,
+                request.model
+            ):
+                full_answer += chunk
+
+                yield (
+                    "data: "
+                    + json.dumps(
+                        {"content": chunk},
+                        ensure_ascii=False
+                    )
+                    + "\n\n"
+                )
+
+            db.add(ChatMessage(
+                chat_id=request.chat_id,
+                role="user",
+                content=request.message
+            ))
+
+            db.add(ChatMessage(
+                chat_id=request.chat_id,
+                role="assistant",
+                content=full_answer
+            ))
+
+            db.commit()
+
+            yield "data: [DONE]\n\n"
+
+        except Exception:
+            db.rollback()
+
+            yield (
+                "data: "
+                + json.dumps(
+                    {"error": "AI service or database is unavailable"},
+                    ensure_ascii=False
+                )
+                + "\n\n"
+            )
+
+        finally:
+            db.close()
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no"
+        }
+    )
+
+
 @app.get("/history/{chat_id}")
 def get_history(chat_id: str):
     db = SessionLocal()
