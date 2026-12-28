@@ -10,11 +10,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RAAD AI">
-
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
-
 <title>RAAD AI</title>
 
 <style>
@@ -364,6 +362,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   gap:19px;
   padding-bottom:20px;
 }
+
+/* MESSAGE SELECTION */
 .msg{
   max-width:86%;
   padding:15px 18px;
@@ -376,6 +376,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   -webkit-backdrop-filter:blur(20px);
   border-radius:19px;
   animation:messageIn .22s ease;
+
+  /* د پیغام متن جلا انتخاب او کاپي کېدای شي */
+  user-select:text;
+  -webkit-user-select:text;
+  cursor:text;
+}
+.msg.active-selection{
+  border-color:#60cdff65;
+  box-shadow:0 0 0 2px #60cdff12;
 }
 .user{
   align-self:flex-start;
@@ -432,7 +441,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   animation:blink .8s infinite;
 }
 
-/* COMPOSER */
+/* COMPOSER - WINDOWS 11 RECTANGULAR FOCUS */
 .composer-wrap{
   flex-shrink:0;
   padding:14px 20px calc(12px + var(--safe));
@@ -445,17 +454,31 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   align-items:flex-end;
   gap:10px;
   padding:10px 12px;
-  border-radius:23px;
+
+  /* عادي حالت */
+  border-radius:14px;
+
   background:rgba(31,44,64,.76);
   border:1px solid rgba(151,199,255,.22);
   box-shadow:0 9px 35px #0005,inset 0 1px 0 #ffffff12;
   backdrop-filter:blur(30px);
   -webkit-backdrop-filter:blur(30px);
-  transition:border-color .2s,box-shadow .2s;
+
+  /* د کلیک پر مهال څلورکنجه بڼه */
+  transition:
+    border-radius .18s ease,
+    border-color .2s ease,
+    box-shadow .2s ease,
+    background .2s ease;
 }
 .composer:focus-within{
-  border-color:#60cdff70;
-  box-shadow:0 0 0 3px #60cdff10,0 10px 35px #0005;
+  border-radius:8px;
+  border-color:#60cdff85;
+  background:rgba(35,51,73,.91);
+  box-shadow:
+    0 0 0 3px #60cdff13,
+    0 10px 35px #0005,
+    inset 0 1px 0 #ffffff16;
 }
 textarea{
   flex:1;
@@ -483,7 +506,7 @@ textarea::placeholder{color:#899ab2}
   width:44px;
   height:44px;
   border:0;
-  border-radius:15px;
+  border-radius:10px;
   color:#071321;
   background:linear-gradient(135deg,#64e2ff,#8e9cff);
   font-size:23px;
@@ -621,9 +644,10 @@ textarea::placeholder{color:#899ab2}
   .msg{max-width:94%;font-size:14px;padding:13px 15px}
   .content{padding:19px 12px}
   .composer-wrap{padding-left:10px;padding-right:10px}
-  .composer{border-radius:19px;padding:8px}
+  .composer{border-radius:12px;padding:8px}
+  .composer:focus-within{border-radius:7px}
   textarea{font-size:15px;max-height:220px}
-  .send{width:41px;height:41px}
+  .send{width:41px;height:41px;border-radius:9px}
   .auth-card{padding:25px}
 }
 @media(max-width:380px){
@@ -652,7 +676,6 @@ textarea::placeholder{color:#899ab2}
     <div class="auth-logo">RAAD <span>AI</span></div>
     <div class="auth-sub">ستا شخصي هوښیار مرستیال</div>
     <h2 class="auth-title" id="authTitle">حساب جوړ کړئ</h2>
-
     <form id="authForm">
       <div class="field" id="nameField">
         <label>بشپړ نوم</label>
@@ -669,7 +692,6 @@ textarea::placeholder{color:#899ab2}
       <button class="primary" id="authSubmit" type="submit">حساب جوړ کړئ</button>
       <div class="error" id="authError"></div>
     </form>
-
     <div class="switch">
       <span id="switchText">حساب لرئ؟</span>
       <button type="button" id="switchButton">Login</button>
@@ -755,6 +777,9 @@ let busy=false;
 let authMode="register";
 let deferredInstall=null;
 
+/* د اوسني انتخاب شوي پیغام ساتل */
+let activeMessageElement=null;
+
 const $=id=>document.getElementById(id);
 
 function authHeaders(){
@@ -779,6 +804,7 @@ function clearUser(){
   user=null;
   chats=[];
   currentId=null;
+  activeMessageElement=null;
   localStorage.removeItem("raad_token");
   localStorage.removeItem("raad_user");
 }
@@ -950,19 +976,11 @@ function createSourceLink(label,url){
   return link;
 }
 
-/*
-  د AI ځواب خوندي ښودل:
-  - Markdown links په ښکلو سرچینو بدلوي.
-  - خام HTTP/HTTPS لینکونه د ډومېن په نوم ښيي.
-  - نور متن عادي ساتي.
-  - HTML د متن په توګه چلند کوي، نه د اجرا کېدونکي کوډ په توګه.
-*/
+/* خوندي متن او سرچینې لینکونه */
 function renderMessageContent(element,content){
   element.replaceChildren();
 
-  if(!content){
-    return;
-  }
+  if(!content)return;
 
   const pattern=/\[([^\]]{1,100})\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"']+)/gi;
   let lastIndex=0;
@@ -1001,6 +1019,64 @@ function renderMessageContent(element,content){
   }
 }
 
+/* د پیغام ځانګړی انتخاب */
+function setActiveMessage(element){
+  if(activeMessageElement&&activeMessageElement!==element){
+    activeMessageElement.classList.remove("active-selection");
+  }
+
+  activeMessageElement=element;
+
+  if(activeMessageElement){
+    activeMessageElement.classList.add("active-selection");
+  }
+}
+
+/*
+  کله چې په یو پیغام کلیک وشي، Ctrl+A یوازې هماغه پیغام ټاکي.
+  که فوکس په لیکلو یا بل input کې وي، عادي Ctrl+A پرېښودل کېږي.
+*/
+document.addEventListener("click",event=>{
+  const message=event.target.closest(".msg");
+
+  if(message){
+    setActiveMessage(message);
+  }
+});
+
+document.addEventListener("keydown",event=>{
+  const isSelectAll=
+    (event.ctrlKey||event.metaKey)&&
+    event.key.toLowerCase()==="a";
+
+  if(!isSelectAll)return;
+
+  const target=event.target;
+  const tagName=target&&target.tagName
+    ?target.tagName.toLowerCase()
+    :"";
+
+  const isEditable=
+    tagName==="input"||
+    tagName==="textarea"||
+    (target&&target.isContentEditable);
+
+  /* د لیکلو بکس او نورو input ساحو خپل Select All مه بندوه */
+  if(isEditable)return;
+
+  /* که کاروونکي یو پیغام انتخاب کړی وي، یوازې هماغه انتخاب کړه */
+  if(activeMessageElement&&activeMessageElement.isConnected){
+    event.preventDefault();
+
+    const selection=window.getSelection();
+    const range=document.createRange();
+
+    range.selectNodeContents(activeMessageElement);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+});
+
 /* NEW CHAT */
 async function newChat(){
   if(busy)return;
@@ -1022,6 +1098,7 @@ async function newChat(){
 
     chats.unshift(chat);
     currentId=chat.id;
+    activeMessageElement=null;
     render();
     $("sidebar").classList.remove("open");
     $("input").focus();
@@ -1034,6 +1111,7 @@ async function newChat(){
 async function selectChat(id){
   if(busy)return;
   currentId=id;
+  activeMessageElement=null;
   render();
   $("sidebar").classList.remove("open");
 
@@ -1055,6 +1133,7 @@ async function selectChat(id){
 
     if(chat&&Array.isArray(data.messages)){
       chat.messages=data.messages;
+      activeMessageElement=null;
       render();
     }
   }catch(error){
@@ -1110,6 +1189,7 @@ async function deleteChat(id){
 
     if(currentId===id){
       currentId=null;
+      activeMessageElement=null;
       render();
       if(chats.length)await selectChat(chats[0].id);
     }else{
@@ -1165,6 +1245,8 @@ function render(){
 
   const box=$("messages");
   box.innerHTML="";
+  activeMessageElement=null;
+
   const chat=currentChat();
 
   $("welcome").style.display=
@@ -1484,9 +1566,11 @@ $("memoryModal").addEventListener("click",event=>{
 $("saveMemory").addEventListener("click",saveMemory);
 
 /* MOBILE SIDEBAR OUTSIDE CLICK */
-$("content").addEventListener("click",()=>{
+$("content").addEventListener("click",event=>{
   if(window.innerWidth<=700){
-    $("sidebar").classList.remove("open");
+    if(!event.target.closest(".msg")){
+      $("sidebar").classList.remove("open");
+    }
   }
 });
 
@@ -1543,7 +1627,6 @@ async function start(){
 
 setAuthMode("register");
 start();
-
 </script>
 </body>
 </html>
