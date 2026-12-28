@@ -1,9 +1,10 @@
+
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.ai import ask_ai
 
@@ -31,6 +32,7 @@ WEB_FILE = (
 class ChatRequest(BaseModel):
     message: str
     model: str
+    history: list[dict] = Field(default_factory=list)
 
 
 @app.get("/")
@@ -48,10 +50,34 @@ async def health():
 @app.post("/chat")
 async def chat(request: ChatRequest):
     try:
-        answer = await ask_ai(
-            request.message,
-            request.model
-        )
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    "You are RAAD AI, a helpful personal AI assistant. "
+                    "Respond in the user's language. "
+                    "Be accurate, clear and helpful."
+                )
+            }
+        ]
+
+        for item in request.history[-20:]:
+            if (
+                item.get("role") in ["user", "assistant"]
+                and isinstance(item.get("content"), str)
+            ):
+                messages.append({
+                    "role": item["role"],
+                    "content": item["content"]
+                })
+
+        messages.append({
+            "role": "user",
+            "content": request.message
+        })
+
+        answer = await ask_ai(messages, request.model)
+
         return {"reply": answer}
 
     except ValueError as error:
