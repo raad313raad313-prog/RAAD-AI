@@ -3,7 +3,7 @@ import os
 import httpx
 
 
-async def ask_ai(message: str, model: str):
+async def ask_ai(messages: list, model: str):
     api_key = os.getenv("OPENROUTER_API_KEY", "")
 
     if not api_key:
@@ -17,18 +17,13 @@ async def ask_ai(message: str, model: str):
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
-        "HTTP-Referer": "https://raad-ai.onrender.com",
+        "HTTP-Referer": "https://raad-ai-gkin.onrender.com",
         "X-Title": "RAAD AI"
     }
 
     payload = {
         "model": model,
-        "messages": [
-            {
-                "role": "user",
-                "content": message
-            }
-        ],
+        "messages": messages,
         "temperature": 0.7,
         "max_tokens": 2048
     }
