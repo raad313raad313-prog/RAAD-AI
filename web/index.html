@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d1b">
 <title>RAAD AI</title>
 
 <style>
@@ -11,146 +12,317 @@
     box-sizing: border-box;
 }
 
+:root {
+    --glass: rgba(255,255,255,.075);
+    --line: rgba(255,255,255,.13);
+    --cyan: #55e6d0;
+    --text: #f4f7ff;
+    --muted: #a5b2c9;
+}
+
 body {
     margin: 0;
-    background: #0b1020;
-    color: white;
+    min-height: 100vh;
+    color: var(--text);
     font-family: Arial, sans-serif;
+    background:
+        radial-gradient(ellipse at 15% 15%, #163b59 0, transparent 38%),
+        radial-gradient(ellipse at 85% 75%, #35204f 0, transparent 38%),
+        linear-gradient(135deg,#080d1b,#101a30,#090e1c);
+    background-attachment: fixed;
 }
 
-header {
-    padding: 18px;
-    background: #111a30;
-    border-bottom: 1px solid #26334d;
-    text-align: center;
+button, textarea {
+    font: inherit;
 }
 
-header h1 {
-    margin: 0;
-    color: #55d6be;
-    font-size: 25px;
-}
-
-header p {
-    margin: 7px 0 0;
-    color: #aab5ca;
-    font-size: 13px;
-}
-
-main {
-    max-width: 850px;
+.app {
+    width: 100%;
+    max-width: 1050px;
+    min-height: 100vh;
     margin: auto;
-    padding: 15px 15px 110px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+    background: var(--glass);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border-radius: 22px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.2);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+    font-weight: bold;
+    color: #07141b;
+    background: linear-gradient(135deg,#65f4d7,#50aee9);
+    box-shadow: 0 0 25px rgba(85,230,208,.25);
+}
+
+.brand h1 {
+    margin: 0;
+    font-size: 21px;
+    letter-spacing: 1px;
+}
+
+.brand p {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #b7f9df;
+    font-size: 12px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    background: #49e6a5;
+    border-radius: 50%;
+    box-shadow: 0 0 12px #49e6a5;
+}
+
+.chat-area {
+    flex: 1;
+    width: 100%;
+    max-width: 850px;
+    margin: 35px auto 20px;
+}
+
+.welcome {
+    text-align: center;
+    padding: 50px 15px 35px;
+    animation: appear .7s ease;
+}
+
+.welcome-icon {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 22px;
+    border-radius: 26px;
+    display: grid;
+    place-items: center;
+    font-size: 34px;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    box-shadow: 0 0 45px rgba(85,230,208,.12);
+    backdrop-filter: blur(15px);
+}
+
+.welcome h2 {
+    margin: 0;
+    font-size: clamp(25px,5vw,36px);
+    background: linear-gradient(90deg,#fff,#69e8d5,#a8baff);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.welcome p {
+    color: var(--muted);
+    line-height: 1.9;
+    font-size: 14px;
 }
 
 #messages {
-    min-height: 55vh;
-    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
 }
 
 .message {
-    padding: 12px 15px;
-    margin: 12px 0;
-    border-radius: 16px;
-    line-height: 1.8;
+    max-width: 90%;
+    padding: 15px 18px;
+    border-radius: 19px;
+    font-size: 15px;
+    line-height: 1.9;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    font-size: 15px;
+    animation: appear .3s ease;
 }
 
-.user {
-    background: #173b53;
+.message.user {
+    align-self: flex-start;
+    background: linear-gradient(135deg,
+        rgba(38,113,146,.65),
+        rgba(33,75,112,.65));
+    border: 1px solid rgba(111,204,236,.2);
+    border-bottom-left-radius: 5px;
 }
 
-.ai {
-    background: #19243a;
+.message.ai {
+    align-self: flex-end;
+    background: rgba(255,255,255,.075);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom-right-radius: 5px;
 }
 
-.controls {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
+.composer-wrap {
+    position: sticky;
+    bottom: 12px;
     width: 100%;
     max-width: 850px;
     margin: auto;
-    padding: 12px 14px;
-    background: #0b1020;
+    padding: 0 0 10px;
 }
 
 .composer {
     display: flex;
     align-items: flex-end;
-    gap: 8px;
-    padding: 7px 9px 7px 7px;
-    background: #19243a;
-    border: 1px solid #34445f;
-    border-radius: 26px;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 25px;
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 15px 45px rgba(0,0,0,.3);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
 }
 
 textarea {
     flex: 1;
     min-width: 0;
-    height: 38px;
-    max-height: 120px;
-    padding: 9px 8px;
+    min-height: 42px;
+    max-height: 130px;
+    padding: 11px 8px;
+    resize: none;
     border: none;
     outline: none;
-    resize: none;
     background: transparent;
     color: white;
     font-size: 15px;
-    font-family: inherit;
-    line-height: 20px;
+    line-height: 21px;
 }
 
 textarea::placeholder {
-    color: #aab5ca;
+    color: #a8b6cb;
 }
 
-button {
+.send {
+    width: 43px;
+    height: 43px;
     flex-shrink: 0;
-    width: 38px;
-    height: 38px;
     border: none;
-    border-radius: 50%;
-    background: #16a995;
-    color: white;
-    font-size: 21px;
+    border-radius: 15px;
+    background: linear-gradient(135deg,#63ead3,#43a9dc);
+    color: #06151b;
+    font-size: 23px;
+    font-weight: bold;
     cursor: pointer;
+    transition: .2s;
 }
 
-button:disabled {
-    opacity: 0.5;
+.send:active {
+    transform: scale(.91);
+}
+
+.send:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+.footer {
+    text-align: center;
+    color: #8290a9;
+    font-size: 10px;
+    padding: 8px;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width:600px) {
+    .app { padding: 10px; }
+    .topbar { padding: 13px; border-radius: 18px; }
+    .brand h1 { font-size: 18px; }
+    .chat-area { margin-top: 15px; }
+    .welcome { padding-top: 65px; }
+    .message { max-width: 94%; }
 }
 </style>
 </head>
 
 <body>
 
-<header>
-    <h1>RAAD AI</h1>
-    <p>ستاسو شخصي هوښیار مرستیال</p>
-</header>
+<div class="app">
 
-<main>
-    <div id="messages">
-        <div class="message ai">
-            سلام! زه RAAD AI یم. څه مرسته درسره وکړم؟
+    <header class="topbar">
+        <div class="brand">
+            <div class="logo">R</div>
+            <div>
+                <h1>RAAD AI</h1>
+                <p>YOUR INTELLIGENT ASSISTANT</p>
+            </div>
+        </div>
+
+        <div class="status">
+            <span class="dot"></span>
+            آنلاین
+        </div>
+    </header>
+
+    <main class="chat-area">
+
+        <section class="welcome" id="welcome">
+            <div class="welcome-icon">✧</div>
+            <h2>سلام! زه RAAD AI یم</h2>
+            <p>
+                څه پوښتنه لرئ؟
+                زه چمتو یم چې مرسته درسره وکړم.
+            </p>
+        </section>
+
+        <div id="messages"></div>
+
+    </main>
+
+    <div class="composer-wrap">
+        <div class="composer">
+
+            <textarea
+                id="message"
+                rows="1"
+                placeholder="له RAAD AI څخه وپوښتئ..."
+            ></textarea>
+
+            <button class="send" id="send"
+                onclick="sendMessage()">↑</button>
+
+        </div>
+
+        <div class="footer">
+            RAAD AI · ستاسو شخصي هوښیار مرستیال
         </div>
     </div>
-</main>
 
-<div class="controls">
-    <div class="composer">
-        <textarea
-            id="message"
-            rows="1"
-            placeholder="له RAAD AI څخه وپوښتئ..."
-        ></textarea>
-
-        <button id="send" onclick="sendMessage()">↑</button>
-    </div>
 </div>
 
 <script>
@@ -158,10 +330,16 @@ const API_URL = "https://raad-ai-gkin.onrender.com";
 const MODEL_ID = "openai/gpt-4o-mini";
 
 const input = document.getElementById("message");
+const messages = document.getElementById("messages");
+const button = document.getElementById("send");
+const welcome = document.getElementById("welcome");
+
+let conversationHistory = [];
 
 input.addEventListener("input", function() {
-    this.style.height = "38px";
-    this.style.height = Math.min(this.scrollHeight, 120) + "px";
+    this.style.height = "42px";
+    this.style.height =
+        Math.min(this.scrollHeight, 130) + "px";
 });
 
 input.addEventListener("keydown", function(event) {
@@ -171,30 +349,34 @@ input.addEventListener("keydown", function(event) {
     }
 });
 
+function addMessage(role, content) {
+    const element = document.createElement("div");
+    element.className = "message " + role;
+    element.textContent = content;
+    messages.appendChild(element);
+    element.scrollIntoView({
+        behavior: "smooth",
+        block: "end"
+    });
+    return element;
+}
+
 async function sendMessage() {
-    const messages = document.getElementById("messages");
-    const button = document.getElementById("send");
     const message = input.value.trim();
 
     if (!message || button.disabled) return;
 
-    const userMessage = document.createElement("div");
-    userMessage.className = "message user";
-    userMessage.textContent = message;
-    messages.appendChild(userMessage);
+    welcome.style.display = "none";
+
+    addMessage("user", message);
 
     input.value = "";
-    input.style.height = "38px";
+    input.style.height = "42px";
 
     button.disabled = true;
     button.textContent = "...";
 
-    const reply = document.createElement("div");
-    reply.className = "message ai";
-    reply.textContent = "ځواب ترلاسه کېږي...";
-    messages.appendChild(reply);
-
-    window.scrollTo(0, document.body.scrollHeight);
+    const reply = addMessage("ai", "ځواب ترلاسه کېږي...");
 
     try {
         const response = await fetch(API_URL + "/chat", {
@@ -204,25 +386,38 @@ async function sendMessage() {
             },
             body: JSON.stringify({
                 message: message,
-                model: MODEL_ID
+                model: MODEL_ID,
+                history: conversationHistory
             })
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.detail || "Request failed");
+            throw new Error(
+                data.detail || "د غوښتنې په ترسره کولو کې ستونزه"
+            );
         }
 
         reply.textContent = data.reply;
 
+        conversationHistory.push(
+            { role: "user", content: message },
+            { role: "assistant", content: data.reply }
+        );
+
+        if (conversationHistory.length > 20) {
+            conversationHistory =
+                conversationHistory.slice(-20);
+        }
+
     } catch (error) {
         reply.textContent = "تېروتنه: " + error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "↑";
+        input.focus();
     }
-
-    button.disabled = false;
-    button.textContent = "↑";
-    window.scrollTo(0, document.body.scrollHeight);
 }
 </script>
 
