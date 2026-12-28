@@ -1,6 +1,10 @@
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
+
 from app.ai import ask_ai
 
 app = FastAPI(
@@ -17,6 +21,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+WEB_FILE = (
+    Path(__file__).resolve().parent.parent
+    / "web"
+    / "index.html"
+)
+
 
 class ChatRequest(BaseModel):
     message: str
@@ -25,10 +35,9 @@ class ChatRequest(BaseModel):
 
 @app.get("/")
 async def home():
-    return {
-        "name": "RAAD AI",
-        "status": "online"
-    }
+    if not WEB_FILE.exists():
+        raise HTTPException(404, "Web interface not found")
+    return FileResponse(WEB_FILE)
 
 
 @app.get("/health")
@@ -46,13 +55,10 @@ async def chat(request: ChatRequest):
         return {"reply": answer}
 
     except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error)
-        )
+        raise HTTPException(400, str(error))
 
     except Exception:
         raise HTTPException(
-            status_code=502,
-            detail="AI service is temporarily unavailable"
+            502,
+            "AI service is temporarily unavailable"
         )
