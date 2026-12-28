@@ -93,7 +93,7 @@ button{font-family:inherit}
 .ai{align-self:flex-end;background:#ffffff13}
 .composer-wrap{
  padding:15px 16px 22px;
- flex-shrink:0;
+ flex-shrink:0
 }
 .composer{
  max-width:800px;margin:auto;display:flex;
@@ -104,38 +104,36 @@ button{font-family:inherit}
  backdrop-filter:blur(25px)
 }
 textarea{
- flex:1;
- width:100%;
- min-width:0;
- min-height:30px;
- max-height:200px;
- resize:none;
- overflow-y:hidden;
- overflow-x:hidden;
- white-space:pre-wrap;
- overflow-wrap:anywhere;
+ flex:1;width:100%;min-width:0;
+ min-height:30px;max-height:200px;
+ resize:none;overflow-y:hidden;overflow-x:hidden;
+ white-space:pre-wrap;overflow-wrap:anywhere;
  word-break:break-word;
- border:0;
- outline:0;
- background:transparent;
- color:white;
- font-size:16px;
- line-height:1.7;
- padding:8px;
+ border:0;outline:0;background:transparent;color:white;
+ font-size:16px;line-height:1.7;padding:8px;
  direction:rtl;
  scrollbar-width:thin;
- scrollbar-color:#64d2ff55 transparent;
+ scrollbar-color:#64d2ff55 transparent
 }
 textarea::placeholder{color:#91a4bb}
 .send{
  width:43px;height:43px;border:0;border-radius:15px;
  color:#071321;background:linear-gradient(135deg,#64e2ff,#8e9cff);
- font-size:22px;cursor:pointer;flex-shrink:0;
+ font-size:22px;cursor:pointer;flex-shrink:0
 }
 .send:disabled{opacity:.5}
 .note{text-align:center;color:#71849d;font-size:11px;margin-top:10px}
 .empty-history{
  text-align:center;color:#71849d;font-size:13px;padding:15px
+}
+.typing-cursor{
+ display:inline-block;width:7px;height:17px;
+ margin-right:3px;vertical-align:middle;
+ background:#64d2ff;border-radius:2px;
+ animation:blink .8s infinite
+}
+@keyframes blink{
+ 50%{opacity:0}
 }
 @media(max-width:650px){
  .sidebar{
@@ -219,6 +217,7 @@ function makeId(){
  return Date.now().toString()+Math.random().toString(36).slice(2,8);
 }
 
+// NEW CHAT
 async function newChat(){
  if(busy)return;
 
@@ -256,7 +255,10 @@ function toggleSidebar(){
  document.getElementById("sidebar").classList.toggle("open");
 }
 
+// SELECT CHAT
 async function selectChat(id){
+ if(busy)return;
+
  currentId=id;
  const token=++loadToken;
  render();
@@ -287,6 +289,7 @@ async function selectChat(id){
  }
 }
 
+// RENAME CHAT
 async function renameChat(id){
  const chat=chats.find(c=>c.id===id);
  if(!chat)return;
@@ -322,7 +325,9 @@ async function renameChat(id){
  }
 }
 
+// DELETE CHAT
 async function deleteChat(id){
+ if(busy)return;
  if(!chats.some(c=>c.id===id))return;
 
  if(!confirm("ایا غواړې دا چټ او ټول پیغامونه یې حذف کړې؟")){
@@ -356,6 +361,7 @@ async function deleteChat(id){
  }
 }
 
+// RENDER
 function render(){
  const list=document.getElementById("history");
  list.innerHTML="";
@@ -420,6 +426,7 @@ function render(){
  content.scrollTop=content.scrollHeight;
 }
 
+// STREAMING MESSAGE
 async function sendMessage(){
  const text=input.value.trim();
 
@@ -450,16 +457,64 @@ async function sendMessage(){
 
  input.value="";
  resizeInput();
- busy=true;
 
+ busy=true;
  document.getElementById("send").disabled=true;
+
+ const sendButton=document.getElementById("send");
+
  save();
  render();
 
- const waiting=document.createElement("div");
- waiting.className="msg ai";
- waiting.textContent="ځواب چمتو کېږي...";
- document.getElementById("messages").appendChild(waiting);
+ const assistantMessage={
+  role:"assistant",
+  content:""
+ };
+
+ chat.messages.push(assistantMessage);
+ render();
+
+ const box=document.getElementById("messages");
+ const assistantDiv=box.lastElementChild;
+
+ assistantDiv.innerHTML=
+  '<span class="typing-cursor"></span>';
+
+ let fullAnswer="";
+ let buffer="";
+
+ function updateAnswer(chunk){
+  fullAnswer+=chunk;
+  assistantMessage.content=fullAnswer;
+  assistantDiv.textContent=fullAnswer;
+
+  const cursor=document.createElement("span");
+  cursor.className="typing-cursor";
+  assistantDiv.appendChild(cursor);
+
+  const content=document.getElementById("content");
+  content.scrollTop=content.scrollHeight;
+ }
+
+ function processLine(line){
+  line=line.trim();
+
+  if(!line.startsWith("data:"))return;
+
+  const data=line.slice(5).trim();
+
+  if(!data||data==="[DONE]")return;
+
+  const parsed=JSON.parse(data);
+
+  if(parsed.error){
+   throw new Error(parsed.error);
+  }
+
+  if(typeof parsed.content==="string"){
+   updateAnswer(parsed.content);
+  }
+ }
 
  try{
   if(firstMessage){
@@ -477,9 +532,12 @@ async function sendMessage(){
    }
   }
 
-  const response=await fetch(API+"/chat",{
+  const response=await fetch(API+"/chat/stream",{
    method:"POST",
-   headers:{"Content-Type":"application/json"},
+   headers:{
+    "Content-Type":"application/json",
+    "Accept":"text/event-stream"
+   },
    body:JSON.stringify({
     message:text,
     model:"openai/gpt-4o-mini",
@@ -488,30 +546,63 @@ async function sendMessage(){
    })
   });
 
-  if(!response.ok)throw new Error("Server error");
+  if(!response.ok){
+   throw new Error("Streaming server error");
+  }
 
-  const data=await response.json();
+  if(!response.body){
+   throw new Error("Streaming is not supported");
+  }
 
-  chat.messages.push({
-   role:"assistant",
-   content:data.reply
-  });
+  const reader=response.body.getReader();
+  const decoder=new TextDecoder();
+
+  while(true){
+   const result=await reader.read();
+
+   if(result.done)break;
+
+   buffer+=decoder.decode(result.value,{stream:true});
+
+   const lines=buffer.split("\n");
+   buffer=lines.pop()||"";
+
+   for(const line of lines){
+    processLine(line);
+   }
+  }
+
+  buffer+=decoder.decode();
+
+  if(buffer.trim()){
+   processLine(buffer);
+  }
+
+  if(!fullAnswer){
+   throw new Error("Empty AI response");
+  }
+
+  assistantMessage.content=fullAnswer;
 
  }catch(error){
-  chat.messages.push({
-   role:"assistant",
-   content:"اړیکه موقتي ستونزه لري. لږ وروسته بیا هڅه وکړئ."
-  });
+  console.error("Streaming error:",error);
+
+  assistantMessage.content=fullAnswer
+   ?fullAnswer+"\n\n(اړیکه پرې شوه؛ پاتې ځواب ترلاسه نه شو.)"
+   :"اړیکه موقتي ستونزه لري. لږ وروسته بیا هڅه وکړئ.";
  }
 
+ assistantDiv.textContent=assistantMessage.content;
+
  busy=false;
- document.getElementById("send").disabled=false;
+ sendButton.disabled=false;
 
  save();
  render();
  input.focus();
 }
 
+// LOAD DATABASE CHATS
 async function loadChats(){
  try{
   const response=await fetch(API+"/chats");
