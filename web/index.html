@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ps" dir="rtl">
 <head>
@@ -18,7 +19,7 @@ body {
 }
 
 header {
-    padding: 20px;
+    padding: 18px;
     background: #111a30;
     border-bottom: 1px solid #26334d;
     text-align: center;
@@ -27,30 +28,34 @@ header {
 header h1 {
     margin: 0;
     color: #55d6be;
+    font-size: 25px;
 }
 
 header p {
+    margin: 7px 0 0;
     color: #aab5ca;
+    font-size: 13px;
 }
 
 main {
     max-width: 850px;
     margin: auto;
-    padding: 20px;
+    padding: 15px 15px 110px;
 }
 
 #messages {
     min-height: 55vh;
-    padding: 15px;
+    padding: 10px 0;
 }
 
 .message {
-    padding: 14px;
+    padding: 12px 15px;
     margin: 12px 0;
-    border-radius: 12px;
+    border-radius: 16px;
     line-height: 1.8;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    font-size: 15px;
 }
 
 .user {
@@ -62,32 +67,56 @@ main {
 }
 
 .controls {
-    position: sticky;
+    position: fixed;
     bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 850px;
+    margin: auto;
+    padding: 12px 14px;
     background: #0b1020;
-    padding: 15px;
 }
 
-input, textarea, button {
-    width: 100%;
-    padding: 14px;
-    margin: 6px 0;
-    border-radius: 10px;
+.composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 7px 9px 7px 7px;
+    background: #19243a;
     border: 1px solid #34445f;
-    background: #151f34;
-    color: white;
-    font-size: 16px;
+    border-radius: 26px;
 }
 
 textarea {
-    min-height: 90px;
-    resize: vertical;
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    max-height: 120px;
+    padding: 9px 8px;
+    border: none;
+    outline: none;
+    resize: none;
+    background: transparent;
+    color: white;
+    font-size: 15px;
+    font-family: inherit;
+    line-height: 20px;
+}
+
+textarea::placeholder {
+    color: #aab5ca;
 }
 
 button {
-    background: #16a995;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
     border: none;
-    font-weight: bold;
+    border-radius: 50%;
+    background: #16a995;
+    color: white;
+    font-size: 21px;
     cursor: pointer;
 }
 
@@ -101,7 +130,7 @@ button:disabled {
 
 <header>
     <h1>RAAD AI</h1>
-    <p>Your Personal AI Assistant</p>
+    <p>ستاسو شخصي هوښیار مرستیال</p>
 </header>
 
 <main>
@@ -110,37 +139,44 @@ button:disabled {
             سلام! زه RAAD AI یم. څه مرسته درسره وکړم؟
         </div>
     </div>
-
-    <div class="controls">
-        <input id="api" type="url"
-        placeholder="Backend API URL">
-
-        <input id="model"
-        placeholder="NVIDIA Model ID">
-
-        <textarea id="message"
-        placeholder="خپل پیغام ولیکه..."></textarea>
-
-        <button id="send" onclick="sendMessage()">
-            Send Message
-        </button>
-    </div>
 </main>
 
+<div class="controls">
+    <div class="composer">
+        <textarea
+            id="message"
+            rows="1"
+            placeholder="له RAAD AI څخه وپوښتئ..."
+        ></textarea>
+
+        <button id="send" onclick="sendMessage()">↑</button>
+    </div>
+</div>
+
 <script>
+const API_URL = "https://raad-ai-gkin.onrender.com";
+const MODEL_ID = "openai/gpt-4o-mini";
+
+const input = document.getElementById("message");
+
+input.addEventListener("input", function() {
+    this.style.height = "38px";
+    this.style.height = Math.min(this.scrollHeight, 120) + "px";
+});
+
+input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+});
+
 async function sendMessage() {
-    const api = document.getElementById("api").value.trim();
-    const model = document.getElementById("model").value.trim();
-    const input = document.getElementById("message");
     const messages = document.getElementById("messages");
     const button = document.getElementById("send");
-
     const message = input.value.trim();
 
-    if (!api || !model || !message) {
-        alert("API URL، Model او Message بشپړ کړه.");
-        return;
-    }
+    if (!message || button.disabled) return;
 
     const userMessage = document.createElement("div");
     userMessage.className = "message user";
@@ -148,28 +184,29 @@ async function sendMessage() {
     messages.appendChild(userMessage);
 
     input.value = "";
+    input.style.height = "38px";
+
     button.disabled = true;
-    button.textContent = "Thinking...";
+    button.textContent = "...";
 
     const reply = document.createElement("div");
     reply.className = "message ai";
     reply.textContent = "ځواب ترلاسه کېږي...";
     messages.appendChild(reply);
 
+    window.scrollTo(0, document.body.scrollHeight);
+
     try {
-        const response = await fetch(
-            api.replace(/\/$/, "") + "/chat",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    message: message,
-                    model: model
-                })
-            }
-        );
+        const response = await fetch(API_URL + "/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message,
+                model: MODEL_ID
+            })
+        });
 
         const data = await response.json();
 
@@ -184,8 +221,8 @@ async function sendMessage() {
     }
 
     button.disabled = false;
-    button.textContent = "Send Message";
-    messages.scrollTop = messages.scrollHeight;
+    button.textContent = "↑";
+    window.scrollTo(0, document.body.scrollHeight);
 }
 </script>
 
