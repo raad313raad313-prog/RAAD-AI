@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RAAD AI">
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="icon" href="/icons/192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/192.png">
 <title>RAAD AI</title>
 
 <style>
@@ -22,20 +22,34 @@
   --panel:#111927;
   --panel2:#172235;
   --glass:rgba(255,255,255,.055);
-  --glass2:rgba(255,255,255,.085);
   --border:rgba(255,255,255,.11);
   --blue:#60cdff;
-  --blue2:#319be8;
   --purple:#a58bff;
   --green:#54d99b;
-  --red:#ff7777;
   --text:#f3f7ff;
   --muted:#91a0b8;
   --safe:env(safe-area-inset-bottom,0px);
-  --radius:18px;
   --shadow:0 18px 55px rgba(0,0,0,.32);
 }
 *{box-sizing:border-box}
+
+/* د ټول اپ د متن انتخاب بندول؛ یوازې د پیغام متن انتخابېږي */
+html,body,#app,.sidebar,.top,.composer-wrap,.welcome,.note{
+  -webkit-user-select:none;
+  user-select:none;
+}
+.msg-content,.msg-content *{
+  -webkit-user-select:text;
+  user-select:text;
+}
+input,textarea{
+  -webkit-user-select:text;
+  user-select:text;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
 html,body{
   margin:0;width:100%;height:100%;overflow:hidden;
   color:var(--text);
@@ -45,9 +59,6 @@ html,body{
     radial-gradient(ellipse at 90% 88%,rgba(105,67,170,.15),transparent 42%),
     var(--bg);
 }
-button,input,textarea{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
 button:focus-visible,input:focus-visible,textarea:focus-visible{
   outline:2px solid var(--blue);outline-offset:3px;
 }
@@ -56,9 +67,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
 ::-webkit-scrollbar-thumb{background:#ffffff25;border-radius:20px}
 ::-webkit-scrollbar-track{background:transparent}
 
-/* =========================
-   RAAD AI PROFESSIONAL SPLASH
-========================= */
+/* SPLASH SCREEN */
 .splash-screen{
   position:fixed;inset:0;z-index:9999;
   display:flex;align-items:center;justify-content:center;
@@ -75,8 +84,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
 }
 .splash-glow{
   position:absolute;width:270px;height:270px;
-  border-radius:50%;
-  background:#3caeff12;
+  border-radius:50%;background:#3caeff12;
   filter:blur(65px);
   animation:splashGlow 3s ease-in-out infinite alternate;
 }
@@ -88,41 +96,23 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   animation:splashAppear .8s ease both;
 }
 .splash-logo{
-  width:112px;height:112px;
-  display:grid;place-items:center;
-  border-radius:32px;
-  border:1px solid rgba(143,209,255,.27);
-  background:
-    linear-gradient(145deg,rgba(94,192,255,.18),rgba(126,105,255,.10)),
-    rgba(255,255,255,.055);
-  box-shadow:
-    0 0 55px rgba(65,165,255,.16),
-    inset 0 1px 0 rgba(255,255,255,.2),
-    0 20px 60px #0008;
-  backdrop-filter:blur(25px);
-  -webkit-backdrop-filter:blur(25px);
+  width:112px;height:112px;object-fit:contain;
+  border-radius:27px;
+  filter:drop-shadow(0 0 28px rgba(65,165,255,.18));
   animation:logoFloat 3s ease-in-out infinite;
 }
-.splash-logo svg{width:76px;height:76px}
 .splash-brand{
-  margin-top:27px;
-  font-size:34px;font-weight:850;
-  letter-spacing:2px;
-  direction:ltr;
+  margin-top:27px;font-size:34px;font-weight:850;
+  letter-spacing:2px;direction:ltr;
 }
 .splash-brand span{
   background:linear-gradient(100deg,#63d8ff,#9a9cff);
-  -webkit-background-clip:text;background-clip:text;
-  color:transparent;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.splash-tagline{
-  margin-top:9px;color:#9bacc5;
-  font-size:14px;letter-spacing:.2px;
-}
+.splash-tagline{margin-top:9px;color:#9bacc5;font-size:14px}
 .splash-loader{
-  width:190px;height:3px;
-  margin-top:40px;overflow:hidden;
-  border-radius:10px;background:#ffffff13;
+  width:190px;height:3px;margin-top:40px;
+  overflow:hidden;border-radius:10px;background:#ffffff13;
 }
 .splash-loader::after{
   content:"";display:block;width:42%;height:100%;
@@ -131,14 +121,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   box-shadow:0 0 13px #60cdff99;
   animation:loadingMove 1.35s ease-in-out infinite;
 }
-.splash-status{
-  margin-top:13px;color:#70839f;
-  font-size:11px;letter-spacing:.5px;
-}
+.splash-status{margin-top:13px;color:#70839f;font-size:11px}
 .splash-footer{
   position:absolute;bottom:calc(28px + var(--safe));
-  color:#60718b;font-size:10px;
-  letter-spacing:1.8px;direction:ltr;
+  color:#60718b;font-size:10px;letter-spacing:1.8px;direction:ltr;
 }
 @keyframes splashAppear{
   from{opacity:0;transform:translateY(14px) scale(.97)}
@@ -157,7 +143,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   100%{transform:translateX(-250%)}
 }
 
-/* AUTHENTICATION */
+/* AUTH */
 .auth-page{
   width:100%;height:100dvh;
   display:flex;align-items:center;justify-content:center;
@@ -193,7 +179,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   border-radius:13px;
   background:linear-gradient(120deg,#62d5ff,#799fff 65%,#a38bff);
   color:#071321;font-size:15px;font-weight:750;
-  box-shadow:0 7px 25px #389ee52b;transition:transform .2s,filter .2s;
+  box-shadow:0 7px 25px #389ee52b;transition:.2s;
 }
 .primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
@@ -201,7 +187,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
 .switch button{border:0;background:none;color:var(--blue);font-size:14px;font-weight:700}
 .error{color:#ff9999;font-size:13px;line-height:1.8;margin-top:12px;text-align:center}
 
-/* MAIN APPLICATION */
+/* APP */
 .app{
   display:flex;width:100%;height:100dvh;height:100svh;
   overflow:hidden;padding-top:env(safe-area-inset-top,0px);
@@ -223,7 +209,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   color:#eaf6ff;background:linear-gradient(120deg,#319be82b,#9b80ff1c);
   border:1px solid #64caff35;text-align:right;font-size:14px;transition:.2s;
 }
-.new:hover,.memory-btn:hover,.install-btn:hover{background:#60cdff20;border-color:#60cdff70}
+.new:hover,.memory-btn:hover,.install-btn:hover{
+  background:#60cdff20;border-color:#60cdff70;
+}
 .new{font-weight:700}
 .memory-btn{background:var(--glass)}
 .install-btn{color:#aee7ff;background:#60cdff12}
@@ -247,7 +235,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
 .action:hover{background:#ffffff20;color:white}
 .action.delete:hover{background:#ff454530;color:#ff8585}
 .sidebar-bottom{margin-top:auto;display:flex;flex-direction:column;gap:10px}
-.profile{padding:13px;border-radius:13px;background:var(--glass);border:1px solid var(--border);overflow:hidden}
+.profile{
+  padding:13px;border-radius:13px;background:var(--glass);
+  border:1px solid var(--border);overflow:hidden;
+}
 .profile-name{font-weight:700;font-size:14px}
 .profile-email{
   font-size:11px;color:var(--muted);margin-top:6px;
@@ -259,7 +250,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
 }
 .logout:hover{background:#ff454525}
 
-/* MAIN AREA */
+/* MAIN */
 .main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
 .top{
   min-height:66px;padding:0 24px;
@@ -274,7 +265,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
 }
 .status{margin-right:auto;color:var(--green);font-size:12px;display:flex;align-items:center;gap:7px}
 
-/* CHAT CONTENT */
+/* CHAT */
 .content{
   flex:1;min-height:0;overflow-y:auto;padding:30px 18px;
   display:flex;flex-direction:column;align-items:center;
@@ -287,16 +278,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   -webkit-background-clip:text;background-clip:text;color:transparent;margin:0 0 13px;
 }
 .welcome p{color:var(--muted);font-size:15px}
-.messages{width:100%;max-width:850px;display:flex;flex-direction:column;gap:19px;padding-bottom:20px}
+.messages{
+  width:100%;max-width:850px;display:flex;
+  flex-direction:column;gap:19px;padding-bottom:20px;
+}
 
-/* MESSAGE SELECTION */
+/* MESSAGE */
 .msg{
-  max-width:86%;padding:15px 18px;line-height:1.95;font-size:15px;
+  position:relative;max-width:86%;
+  padding:43px 18px 15px;
+  line-height:1.95;font-size:15px;
   white-space:pre-wrap;overflow-wrap:anywhere;
   border:1px solid var(--border);
   backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
   border-radius:19px;animation:messageIn .22s ease;
-  user-select:text;-webkit-user-select:text;
   cursor:text;touch-action:pan-y;
 }
 .msg.active-selection{
@@ -307,16 +302,40 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   align-self:flex-start;background:linear-gradient(135deg,#258bd733,#2572bb22);
   border-color:#60cdff35;border-bottom-left-radius:6px;
 }
-.ai{align-self:flex-end;background:rgba(255,255,255,.065);border-bottom-right-radius:6px}
+.ai{
+  align-self:flex-end;background:rgba(255,255,255,.065);
+  border-bottom-right-radius:6px;
+}
+.msg-content{white-space:pre-wrap;overflow-wrap:anywhere}
 
-/* SOURCE LINKS */
+/* COPY BUTTON */
+.msg-copy{
+  position:absolute;top:8px;left:9px;z-index:2;
+  min-width:54px;padding:6px 10px;
+  border:1px solid #60cdff38;border-radius:8px;
+  background:rgba(31,54,78,.92);
+  color:#aee7ff;font-size:11px;font-weight:700;
+  -webkit-user-select:none;user-select:none;
+  transition:.2s;
+}
+.msg-copy:active{background:#287db8;color:white}
+.msg-copy.copied{
+  color:#8af0bd;border-color:#54d99b77;
+  background:#1a604733;
+}
+
+/* LINKS */
 .source-link{
   display:inline-flex;align-items:center;gap:5px;color:#54d99b;
-  text-decoration:none;font-weight:700;border-bottom:1px solid rgba(84,217,155,.35);
-  padding:1px 4px;border-radius:5px;transition:color .2s,background .2s,border-color .2s;
+  text-decoration:none;font-weight:700;
+  border-bottom:1px solid rgba(84,217,155,.35);
+  padding:1px 4px;border-radius:5px;transition:.2s;
   overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent;
 }
-.source-link:hover{color:#8af0bd;background:rgba(84,217,155,.10);border-bottom-color:#54d99b}
+.source-link:hover{
+  color:#8af0bd;background:rgba(84,217,155,.10);
+  border-bottom-color:#54d99b;
+}
 .source-link:active{background:rgba(84,217,155,.17)}
 .source-link-icon{font-size:11px;opacity:.85}
 .source-link:focus-visible{outline:2px solid var(--green);outline-offset:3px}
@@ -343,14 +362,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   border-radius:7px;border-color:#60cdff85;background:rgba(35,51,73,.91);
   box-shadow:0 0 0 3px #60cdff13,0 10px 35px #0005,inset 0 1px 0 #ffffff16;
 }
-textarea{
+#input{
   flex:1;width:100%;min-width:0;min-height:36px;max-height:220px;
   resize:none;overflow-y:hidden;overflow-x:hidden;white-space:pre-wrap;
   overflow-wrap:anywhere;word-break:break-word;border:0;outline:0;
   background:transparent;color:white;font-size:16px;line-height:1.8;
   padding:5px 8px;direction:rtl;
 }
-textarea::placeholder{color:#899ab2}
+#input::placeholder{color:#899ab2}
 .send{
   width:44px;height:44px;border:0;border-radius:10px;color:#071321;
   background:linear-gradient(135deg,#64e2ff,#8e9cff);font-size:23px;
@@ -360,7 +379,7 @@ textarea::placeholder{color:#899ab2}
 .send:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .note{text-align:center;color:#71849d;font-size:11px;margin-top:10px}
 
-/* MEMORY WINDOW */
+/* MEMORY */
 .modal{
   position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.68);
   backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
@@ -391,7 +410,7 @@ textarea::placeholder{color:#899ab2}
 .memory-text{flex:1;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
 .memory-delete{border:0;border-radius:8px;padding:8px 11px;background:#ff454522;color:#ffaaaa}
 
-/* ANIMATIONS */
+/* ANIMATION */
 @keyframes blink{50%{opacity:0}}
 @keyframes appear{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @keyframes messageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
@@ -411,15 +430,15 @@ textarea::placeholder{color:#899ab2}
   .top .logo{font-size:21px}
   .welcome h1{font-size:28px}
   .welcome p{font-size:14px}
-  .msg{max-width:94%;font-size:14px;padding:13px 15px}
+  .msg{max-width:94%;font-size:14px;padding:41px 15px 13px}
   .content{padding:19px 12px}
   .composer-wrap{padding-left:10px;padding-right:10px}
   .composer{border-radius:12px;padding:8px}
   .composer:focus-within{border-radius:7px}
-  textarea{font-size:15px;max-height:220px}
+  #input{font-size:15px;max-height:220px}
   .send{width:41px;height:41px;border-radius:9px}
   .auth-card{padding:25px}
-  .splash-logo{width:100px;height:100px;border-radius:29px}
+  .splash-logo{width:100px;height:100px}
   .splash-brand{font-size:31px}
 }
 @media(max-width:380px){
@@ -439,26 +458,11 @@ textarea::placeholder{color:#899ab2}
 
 <body>
 
-<!-- RAAD AI SPLASH SCREEN -->
+<!-- SPLASH: اصلي اپ لوګو -->
 <div class="splash-screen" id="splashScreen" aria-label="RAAD AI loading">
   <div class="splash-glow"></div>
   <div class="splash-content">
-    <div class="splash-logo">
-      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="raadGradient" x1="12" y1="10" x2="88" y2="90" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#70DFFF"/>
-            <stop offset="1" stop-color="#A18BFF"/>
-          </linearGradient>
-        </defs>
-        <path d="M50 9L86 29V71L50 91L14 71V29L50 9Z"
-          stroke="url(#raadGradient)" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M32 69V32H53C64 32 70 38 70 48C70 56 65 61 57 63L72 75"
-          stroke="url(#raadGradient)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M32 49H54" stroke="url(#raadGradient)" stroke-width="6" stroke-linecap="round"/>
-        <circle cx="75" cy="25" r="4" fill="#70DFFF"/>
-      </svg>
-    </div>
+    <img class="splash-logo" src="/icons/192.png" alt="RAAD AI Logo">
     <div class="splash-brand">RAAD <span>AI</span></div>
     <div class="splash-tagline">ستا شخصي هوښیار مرستیال</div>
     <div class="splash-loader"></div>
@@ -576,7 +580,7 @@ let activeMessageElement=null;
 
 const $=id=>document.getElementById(id);
 
-/* SPLASH SCREEN */
+/* SPLASH */
 function hideSplash(){
   const splash=$("splashScreen");
   if(!splash)return;
@@ -643,7 +647,7 @@ $("switchButton").addEventListener("click",()=>{
   setAuthMode(authMode==="register"?"login":"register");
 });
 
-/* AUTH FORM */
+/* AUTH */
 $("authForm").addEventListener("submit",async event=>{
   event.preventDefault();
   const name=$("nameInput").value.trim();
@@ -705,35 +709,23 @@ function currentChat(){
   return chats.find(chat=>chat.id===currentId);
 }
 
-/* SOURCE LINK HELPERS */
+/* SOURCE LINKS */
 function getSourceName(url){
   try{
     const host=new URL(url).hostname.toLowerCase().replace(/^www\./,"");
     const names={
-      "reuters.com":"Reuters",
-      "apnews.com":"Associated Press",
-      "bbc.com":"BBC News",
-      "bbc.co.uk":"BBC News",
-      "tolonews.com":"TOLOnews",
-      "ariananews.af":"Ariana News",
-      "khaama.com":"Khaama Press",
-      "pajhwok.com":"Pajhwok",
-      "8am.media":"Etilaatroz",
-      "afintl.com":"Afghanistan International",
-      "amu.tv":"Amu TV",
-      "shamshadnews.com":"Shamshad TV",
-      "rferl.org":"Radio Azadi",
-      "voanews.com":"Voice of America",
-      "aljazeera.com":"Al Jazeera",
-      "dw.com":"DW",
-      "france24.com":"France 24",
-      "euronews.com":"Euronews",
-      "theguardian.com":"The Guardian",
-      "npr.org":"NPR",
-      "news.sky.com":"Sky News",
-      "un.org":"United Nations",
-      "who.int":"WHO",
-      "unicef.org":"UNICEF"
+      "reuters.com":"Reuters","apnews.com":"Associated Press",
+      "bbc.com":"BBC News","bbc.co.uk":"BBC News",
+      "tolonews.com":"TOLOnews","ariananews.af":"Ariana News",
+      "khaama.com":"Khaama Press","pajhwok.com":"Pajhwok",
+      "8am.media":"Etilaatroz","afintl.com":"Afghanistan International",
+      "amu.tv":"Amu TV","shamshadnews.com":"Shamshad TV",
+      "rferl.org":"Radio Azadi","voanews.com":"Voice of America",
+      "aljazeera.com":"Al Jazeera","dw.com":"DW",
+      "france24.com":"France 24","euronews.com":"Euronews",
+      "theguardian.com":"The Guardian","npr.org":"NPR",
+      "news.sky.com":"Sky News","un.org":"United Nations",
+      "who.int":"WHO","unicef.org":"UNICEF"
     };
     if(names[host])return names[host];
     const parts=host.split(".");
@@ -776,7 +768,6 @@ function createSourceLink(label,url){
   return link;
 }
 
-/* SAFE MESSAGE CONTENT AND SOURCE LINKS */
 function renderMessageContent(element,content){
   element.replaceChildren();
   if(!content)return;
@@ -792,18 +783,12 @@ function renderMessageContent(element,content){
 
     if(match[1]&&match[2]){
       const url=safeHttpUrl(match[2]);
-      if(url){
-        element.appendChild(createSourceLink(match[1],url));
-      }else{
-        element.appendChild(document.createTextNode(match[0]));
-      }
+      if(url)element.appendChild(createSourceLink(match[1],url));
+      else element.appendChild(document.createTextNode(match[0]));
     }else{
       const url=safeHttpUrl(match[3]);
-      if(url){
-        element.appendChild(createSourceLink(getSourceName(url),url));
-      }else{
-        element.appendChild(document.createTextNode(match[0]));
-      }
+      if(url)element.appendChild(createSourceLink(getSourceName(url),url));
+      else element.appendChild(document.createTextNode(match[0]));
     }
     lastIndex=pattern.lastIndex;
   }
@@ -813,42 +798,71 @@ function renderMessageContent(element,content){
   }
 }
 
-/* MESSAGE SELECTION — ISOLATED PER MESSAGE */
+/* COPY MESSAGE */
+async function copyMessage(button,getText){
+  const text=typeof getText==="function"?getText():String(getText||"");
+  if(!text)return;
+
+  try{
+    if(navigator.clipboard&&window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+    }else{
+      const temporary=document.createElement("textarea");
+      temporary.value=text;
+      temporary.setAttribute("readonly","");
+      temporary.style.position="fixed";
+      temporary.style.opacity="0";
+      temporary.style.pointerEvents="none";
+      document.body.appendChild(temporary);
+      temporary.select();
+      temporary.setSelectionRange(0,temporary.value.length);
+      const copied=document.execCommand("copy");
+      temporary.remove();
+      if(!copied)throw new Error("Copy command failed");
+    }
+
+    const oldText=button.textContent;
+    button.textContent="کاپي شو";
+    button.classList.add("copied");
+    setTimeout(()=>{
+      if(button.isConnected){
+        button.textContent=oldText;
+        button.classList.remove("copied");
+      }
+    },1500);
+  }catch(error){
+    console.error("Copy error:",error);
+    button.textContent="کاپي ناکام";
+    setTimeout(()=>{
+      if(button.isConnected)button.textContent="کاپي";
+    },1500);
+  }
+}
+
+/* MESSAGE SELECTION */
 function setActiveMessage(element){
   if(activeMessageElement&&activeMessageElement!==element){
     activeMessageElement.classList.remove("active-selection");
   }
-
   activeMessageElement=element||null;
-
   if(activeMessageElement){
     activeMessageElement.classList.add("active-selection");
   }
 }
 
-/*
-  د پیغام په کلیک یا لمس سره هماغه پیغام فعالېږي.
-  له پیغام څخه بهر کلیک پخوانی فعال انتخاب پاکوي.
-*/
+/* د پیغام لمس هماغه پیغام فعالوي */
 document.addEventListener("pointerdown",event=>{
   const message=event.target.closest(".msg");
-
   if(message){
     setActiveMessage(message);
     return;
   }
-
   if(event.target.closest("#app")){
     setActiveMessage(null);
   }
 },true);
 
-/*
-  Ctrl+A / Cmd+A:
-  - که په textarea/input کې وي، عادي Select All پرېږدي.
-  - که پیغام فعال وي، یوازې د هغه پیغام متن ټاکي.
-  - د چټ په تشه برخه کې د ټول اپ انتخاب مخه نیسي.
-*/
+/* Ctrl+A / Cmd+A */
 window.addEventListener("keydown",event=>{
   const isSelectAll=
     (event.ctrlKey||event.metaKey)&&
@@ -872,12 +886,14 @@ window.addEventListener("keydown",event=>{
     event.preventDefault();
     event.stopPropagation();
 
-    const selection=window.getSelection();
-    const range=document.createRange();
-
-    range.selectNodeContents(activeMessageElement);
-    selection.removeAllRanges();
-    selection.addRange(range);
+    const content=activeMessageElement.querySelector(".msg-content");
+    if(content){
+      const selection=window.getSelection();
+      const range=document.createRange();
+      range.selectNodeContents(content);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
     return;
   }
 
@@ -900,9 +916,7 @@ async function newChat(){
     });
 
     if(response.status===401){
-      clearUser();
-      showAuth();
-      return;
+      clearUser();showAuth();return;
     }
     if(!response.ok)throw new Error("Could not create chat");
 
@@ -932,9 +946,7 @@ async function selectChat(id){
     );
 
     if(response.status===401){
-      clearUser();
-      showAuth();
-      return;
+      clearUser();showAuth();return;
     }
     if(!response.ok)throw new Error("History unavailable");
 
@@ -1010,7 +1022,7 @@ async function deleteChat(id){
   }
 }
 
-/* RENDER INTERFACE */
+/* RENDER */
 function render(){
   const list=$("history");
   list.innerHTML="";
@@ -1058,7 +1070,6 @@ function render(){
   setActiveMessage(null);
 
   const chat=currentChat();
-
   $("welcome").style.display=
     chat&&chat.messages.length?"none":"block";
 
@@ -1067,7 +1078,22 @@ function render(){
       const div=document.createElement("div");
       div.className="msg "+(message.role==="user"?"user":"ai");
       div.tabIndex=-1;
-      renderMessageContent(div,message.content||"");
+
+      const copy=document.createElement("button");
+      copy.type="button";
+      copy.className="msg-copy";
+      copy.textContent="کاپي";
+      copy.setAttribute("aria-label","Copy message");
+      copy.addEventListener("click",event=>{
+        event.stopPropagation();
+        copyMessage(copy,()=>message.content||"");
+      });
+
+      const content=document.createElement("div");
+      content.className="msg-content";
+      renderMessageContent(content,message.content||"");
+
+      div.append(copy,content);
       box.appendChild(div);
     });
   }
@@ -1122,10 +1148,12 @@ async function sendMessage(){
 
       const assistantDiv=$("messages").lastElementChild;
       if(assistantDiv){
-        renderMessageContent(assistantDiv,fullAnswer);
+        const content=assistantDiv.querySelector(".msg-content");
+        if(content)renderMessageContent(content,fullAnswer);
+
         const cursor=document.createElement("span");
         cursor.className="typing-cursor";
-        assistantDiv.appendChild(cursor);
+        if(content)content.appendChild(cursor);
       }
       $("content").scrollTop=$("content").scrollHeight;
     }
@@ -1335,7 +1363,7 @@ async function deleteMemory(id){
   }
 }
 
-/* AUTO GROWING MESSAGE INPUT */
+/* INPUT */
 function resizeInput(){
   const input=$("input");
   input.style.height="auto";
@@ -1374,12 +1402,10 @@ $("memoryModal").addEventListener("click",event=>{
 
 $("saveMemory").addEventListener("click",saveMemory);
 
-/* MOBILE SIDEBAR OUTSIDE CLICK */
+/* MOBILE SIDEBAR */
 $("content").addEventListener("click",event=>{
-  if(window.innerWidth<=700){
-    if(!event.target.closest(".msg")){
-      $("sidebar").classList.remove("open");
-    }
+  if(window.innerWidth<=700&&!event.target.closest(".msg")){
+    $("sidebar").classList.remove("open");
   }
 });
 
@@ -1411,7 +1437,7 @@ if("serviceWorker" in navigator){
   });
 }
 
-/* START APPLICATION */
+/* START */
 async function start(){
   try{
     if(!token||!user){
