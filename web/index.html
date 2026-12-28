@@ -91,25 +91,46 @@ button{font-family:inherit}
 }
 .user{align-self:flex-start;background:#2a91dc33}
 .ai{align-self:flex-end;background:#ffffff13}
-.composer-wrap{padding:15px 16px 22px;flex-shrink:0}
+.composer-wrap{
+ padding:15px 16px 22px;
+ flex-shrink:0;
+}
 .composer{
  max-width:800px;margin:auto;display:flex;
- align-items:center;gap:10px;padding:9px 12px;
+ align-items:flex-end;gap:10px;padding:9px 12px;
  border-radius:22px;background:#ffffff16;
  border:1px solid #a0d2ff40;
  box-shadow:0 8px 35px #0005,inset 0 1px 1px #ffffff20;
  backdrop-filter:blur(25px)
 }
 textarea{
- flex:1;resize:none;max-height:130px;min-height:30px;
- border:0;outline:0;background:transparent;color:white;
- font-size:16px;padding:8px;direction:rtl
+ flex:1;
+ width:100%;
+ min-width:0;
+ min-height:30px;
+ max-height:200px;
+ resize:none;
+ overflow-y:hidden;
+ overflow-x:hidden;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ word-break:break-word;
+ border:0;
+ outline:0;
+ background:transparent;
+ color:white;
+ font-size:16px;
+ line-height:1.7;
+ padding:8px;
+ direction:rtl;
+ scrollbar-width:thin;
+ scrollbar-color:#64d2ff55 transparent;
 }
 textarea::placeholder{color:#91a4bb}
 .send{
  width:43px;height:43px;border:0;border-radius:15px;
  color:#071321;background:linear-gradient(135deg,#64e2ff,#8e9cff);
- font-size:22px;cursor:pointer
+ font-size:22px;cursor:pointer;flex-shrink:0;
 }
 .send:disabled{opacity:.5}
 .note{text-align:center;color:#71849d;font-size:11px;margin-top:10px}
@@ -175,6 +196,17 @@ let currentId=null;
 let busy=false;
 let loadToken=0;
 
+const input=document.getElementById("input");
+
+function resizeInput(){
+ input.style.height="30px";
+ const height=Math.min(input.scrollHeight,200);
+ input.style.height=height+"px";
+ input.style.overflowY=input.scrollHeight>200?"auto":"hidden";
+}
+
+input.addEventListener("input",resizeInput);
+
 function save(){
  localStorage.setItem("raad_chats",JSON.stringify(chats));
 }
@@ -187,7 +219,6 @@ function makeId(){
  return Date.now().toString()+Math.random().toString(36).slice(2,8);
 }
 
-// NEW CHAT
 async function newChat(){
  if(busy)return;
 
@@ -202,7 +233,7 @@ async function newChat(){
  save();
  render();
 
- document.getElementById("input").focus();
+ input.focus();
  document.getElementById("sidebar").classList.remove("open");
 
  try{
@@ -225,7 +256,6 @@ function toggleSidebar(){
  document.getElementById("sidebar").classList.toggle("open");
 }
 
-// SELECT CHAT
 async function selectChat(id){
  currentId=id;
  const token=++loadToken;
@@ -257,7 +287,6 @@ async function selectChat(id){
  }
 }
 
-// RENAME CHAT
 async function renameChat(id){
  const chat=chats.find(c=>c.id===id);
  if(!chat)return;
@@ -293,7 +322,6 @@ async function renameChat(id){
  }
 }
 
-// DELETE CHAT
 async function deleteChat(id){
  if(!chats.some(c=>c.id===id))return;
 
@@ -328,7 +356,6 @@ async function deleteChat(id){
  }
 }
 
-// RENDER
 function render(){
  const list=document.getElementById("history");
  list.innerHTML="";
@@ -393,9 +420,7 @@ function render(){
  content.scrollTop=content.scrollHeight;
 }
 
-// SEND MESSAGE
 async function sendMessage(){
- const input=document.getElementById("input");
  const text=input.value.trim();
 
  if(!text||busy)return;
@@ -424,6 +449,7 @@ async function sendMessage(){
  }
 
  input.value="";
+ resizeInput();
  busy=true;
 
  document.getElementById("send").disabled=true;
@@ -486,7 +512,6 @@ async function sendMessage(){
  input.focus();
 }
 
-// LOAD DATABASE CHATS
 async function loadChats(){
  try{
   const response=await fetch(API+"/chats");
@@ -524,11 +549,6 @@ async function loadChats(){
   render();
  }
 }
-
-// IMPORTANT:
-// No Enter key handler.
-// No automatic sending on paste.
-// Only the Send button sends messages.
 
 loadChats();
 </script>
