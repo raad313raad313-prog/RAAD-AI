@@ -1,3 +1,4 @@
+
 import os
 import json
 import re
@@ -29,7 +30,7 @@ from app.auth import (
 app = FastAPI(
     title="RAAD AI",
     description="Personal AI Agent",
-    version="6.0.1"
+    version="6.0.2"
 )
 
 app.add_middleware(
@@ -48,6 +49,10 @@ WEB_FILE = WEB_DIR / "index.html"
 MANIFEST_FILE = WEB_DIR / "manifest.json"
 SERVICE_WORKER_FILE = WEB_DIR / "service-worker.js"
 ICONS_DIR = WEB_DIR / "icons"
+
+ASSET_LINKS_FILE = (
+    WEB_DIR / ".well-known" / "assetlinks.json"
+)
 
 
 # DATABASE
@@ -270,6 +275,18 @@ async def service_worker():
             "Cache-Control": "no-cache",
             "Service-Worker-Allowed": "/"
         }
+    )
+
+
+@app.get("/.well-known/assetlinks.json")
+async def android_asset_links():
+    if not ASSET_LINKS_FILE.is_file():
+        raise HTTPException(404, "Android asset links not found")
+
+    return FileResponse(
+        ASSET_LINKS_FILE,
+        media_type="application/json",
+        headers={"Cache-Control": "no-cache"}
     )
 
 
