@@ -18,7 +18,11 @@ def is_video_container(data):
 
 
 def vision_models():
-    return [x.strip() for x in os.getenv("VISION_MODELS", "").split(",") if x.strip()]
+    configured = [x.strip() for x in os.getenv("VISION_MODELS", "").split(",") if x.strip()]
+    if configured:
+        return configured
+    from app.providers import free_only
+    return [os.getenv("OLLAMA_MODEL", "qwen2.5:7b")] if free_only() else []
 
 
 def run(*args):
