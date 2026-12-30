@@ -159,6 +159,8 @@ class ImageRequest(BaseModel):
 
 @router.post("/images/generate")
 async def generate_image(req:ImageRequest,user=Depends(metered)):
+ from app.providers import free_only
+ if free_only(): raise HTTPException(503,"Image generation is disabled in free-only mode; no paid image API will be called.")
  key=os.getenv("OPENROUTER_API_KEY","").strip()
  model=os.getenv("IMAGE_MODEL","").strip()
  if not model: raise HTTPException(503,"Set IMAGE_MODEL to an image-generation model")
