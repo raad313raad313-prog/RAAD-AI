@@ -7,6 +7,7 @@ from app.main import app, _rate_windows
 
 def test_key_is_encrypted_hidden_and_fallback_works(monkeypatch):
     _rate_windows.clear()
+    monkeypatch.setenv("RAAD_FREE_ONLY", "false")
     monkeypatch.setenv("PROVIDER_ENCRYPTION_KEY", Fernet.generate_key().decode())
     monkeypatch.setattr(providers, "check_url", lambda url: None)
     with TestClient(app) as c:
