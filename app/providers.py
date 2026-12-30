@@ -64,8 +64,9 @@ def routes(model):
     if free_only():
         base = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434/v1").strip().rstrip("/")
         local_model = os.getenv("OLLAMA_MODEL", "qwen2.5:7b").strip()
-        if not base.startswith(("http://127.0.0.1", "http://localhost", "http://host.docker.internal")) and not base.startswith("https://"):
-            raise RuntimeError("Ollama URL must be localhost, host.docker.internal, or HTTPS")
+        parts = urlparse(base)
+        if parts.scheme != "http" or parts.hostname not in {"127.0.0.1", "localhost", "::1", "host.docker.internal"} or parts.username:
+            raise RuntimeError("Free-only Ollama URL must point to localhost or host.docker.internal")
         if not local_model:
             raise RuntimeError("OLLAMA_MODEL is not configured")
         return [(base + "/chat/completions", {"Content-Type": "application/json"}, local_model)]
