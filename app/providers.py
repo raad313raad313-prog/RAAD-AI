@@ -164,6 +164,8 @@ def delete_provider(pid: int, me=Depends(manage), db: Session = Depends(m.get_db
 
 @router.post("/admin/providers/{pid}/check")
 def health(pid: int, _=Depends(manage), db: Session = Depends(m.get_db)):
+    if free_only():
+        raise HTTPException(409, "External provider checks are disabled in free-only mode")
     row = get_or_404(db, Provider, pid)
     check_url(row.base_url)
     key = cipher().decrypt(row.key_encrypted.encode()).decode()
