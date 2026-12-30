@@ -5,6 +5,7 @@ import tempfile
 # To test against another database on purpose, set TEST_DATABASE_URL.
 os.environ["DATABASE_URL"] = os.getenv("TEST_DATABASE_URL") or "sqlite:///" + os.path.join(tempfile.mkdtemp(), "test.db")
 os.environ["JWT_SECRET_KEY"] = "test-only-" + "x" * 40
+os.environ["RAAD_FREE_ONLY"] = "false"  # legacy provider tests explicitly exercise opt-in paid-provider mode
 for name in ("REDIS_URL", "CELERY_BROKER_URL", "QDRANT_URL", "ADMIN_USER_IDS", "DAILY_AI_LIMIT",
              "REQUIRE_EMAIL_VERIFICATION", "AI_BASE_URL"):
     os.environ.pop(name, None)
