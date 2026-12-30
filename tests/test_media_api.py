@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi.testclient import TestClient
 
 from app import multimodal
@@ -32,7 +34,9 @@ def test_chat_taken_by_another_user_during_the_provider_call(monkeypatch):
         a, b = make("race1@x.io"), make("race2@x.io")
 
         async def fake(model, messages):
-            assert c.post("/chats", headers=b, json={"chat_id": "raced", "title": "b"}).status_code == 200
+            # This fake runs on the app's event loop, so the sync test client must be called from another thread.
+            taken = await asyncio.to_thread(c.post, "/chats", headers=b, json={"chat_id": "raced", "title": "b"})
+            assert taken.status_code == 200
             return "a bird"
         monkeypatch.setattr(multimodal, "see", fake)
         r = c.post("/api/media/ask", headers=a, files={"files": ("a.png", b"\x89PNG\r\n\x1a\nxx")},
