@@ -1,3 +1,4 @@
+from app.usage_tracking import record
 import os
 import json
 import asyncio
@@ -7,7 +8,8 @@ import httpx
 from app.news_collector import collect_news
 
 
-API_URL = "https://openrouter.ai/api/v1/chat/completions"
+CUSTOM_BASE = os.getenv("AI_BASE_URL", "").strip().rstrip("/")
+API_URL = (CUSTOM_BASE or "https://openrouter.ai/api/v1") + "/chat/completions"
 
 logger = logging.getLogger("raad_ai.ai")
 
@@ -377,12 +379,12 @@ async def prepare_ai_messages(messages):
 def get_headers():
 
     api_key = os.getenv(
-        "OPENROUTER_API_KEY",
+        "AI_API_KEY" if CUSTOM_BASE else "OPENROUTER_API_KEY",
         ""
     ).strip()
 
     if not api_key:
-        raise ValueError("OPENROUTER_API_KEY is missing")
+        raise ValueError("AI provider key is missing")
 
     return {
         "Authorization": f"Bearer {api_key}",
@@ -566,6 +568,9 @@ def raise_api_error(response):
 
 def build_payload(messages, model, stream=False):
 
+    if CUSTOM_BASE:  # plain OpenAI-compatible endpoint: no OpenRouter-only fields
+        return {"model": model, "messages": messages, "temperature": 0.65, "max_tokens": 3000, "stream": stream}
+
     if not model:
         raise ValueError("AI model is not selected")
 
@@ -578,7 +583,8 @@ def build_payload(messages, model, stream=False):
         "max_tokens": 3000,
         "tools": WEB_TOOLS,
         "max_tool_calls": 8,
-        "stream": stream
+        "stream": stream,
+        "usage": {"include": True}
     }
 
 
@@ -587,26 +593,68 @@ def build_payload(messages, model, stream=False):
 # =========================================================
 
 async def ask_ai(messages: list, model: str):
+    from app import providers
+    attempts = providers.routes(model)
+    for i, route in enumerate(attempts):
+        try:
+            return await _ask(messages, route[2] if route else model, route)
+        except (RuntimeError, ValueError, httpx.HTTPError):
+            if i == len(attempts) - 1:
+                raise
+
+
+async def ask_ai_stream(messages: list, model: str):
+    from app import providers
+    attempts = providers.routes(model)
+    for i, route in enumerate(attempts):
+        sent = False
+        try:
+            async for chunk in _stream(messages, route[2] if route else model, route):
+                sent = True
+                yield chunk
+            return
+        except (RuntimeError, ValueError, httpx.HTTPError):
+            if sent or i == len(attempts) - 1:
+                raise
+
+
+def apply_agent(payload):
+    from app.usage_tracking import agent_params
+    run = agent_params.get()
+    if run:
+        payload.update(temperature=run["temperature"], max_tokens=run["max_tokens"])
+        payload.pop("tools", None)  # agents have no tools
+        payload.pop("max_tool_calls", None)
+    return payload
+
+
+def request_parts(messages, model, route, stream=False):
+    if route:
+        return route[0], route[1], apply_agent({"model": model, "messages": messages, "stream": stream})
+    return API_URL, get_headers(), apply_agent(build_payload(messages, model, stream))
+
+
+async def _ask(messages, model, route):
 
     prepared_messages = await prepare_ai_messages(messages)
 
-    payload = build_payload(
-        prepared_messages,
-        model
-    )
+    url, headers, payload = request_parts(prepared_messages, model, route)
 
     async with httpx.AsyncClient(timeout=180) as client:
 
         response = await client.post(
-            API_URL,
-            headers=get_headers(),
+            url,
+            headers=headers,
             json=payload
         )
 
         if not response.is_success:
+            if route:
+                raise RuntimeError(f"Provider error HTTP {response.status_code}")
             raise_api_error(response)
 
         data = response.json()
+        record(model, data.get("usage"))
 
         choices = data.get("choices", [])
 
@@ -633,15 +681,11 @@ async def ask_ai(messages: list, model: str):
 # STREAMING AI RESPONSE
 # =========================================================
 
-async def ask_ai_stream(messages: list, model: str):
+async def _stream(messages, model, route):
 
     prepared_messages = await prepare_ai_messages(messages)
 
-    payload = build_payload(
-        prepared_messages,
-        model,
-        stream=True
-    )
+    url, headers, payload = request_parts(prepared_messages, model, route, True)
 
     sources = {}
     stream_error = None
@@ -650,8 +694,8 @@ async def ask_ai_stream(messages: list, model: str):
 
         async with client.stream(
             "POST",
-            API_URL,
-            headers=get_headers(),
+            url,
+            headers=headers,
             json=payload
         ) as response:
 
@@ -671,6 +715,9 @@ async def ask_ai_stream(messages: list, model: str):
 
                 except Exception:
                     detail = None
+
+                if route:
+                    detail = f"Provider error HTTP {response.status_code}"
 
                 raise RuntimeError(
                     detail or f"OpenRouter HTTP {response.status_code}"
@@ -695,6 +742,8 @@ async def ask_ai_stream(messages: list, model: str):
                 if "error" in chunk:
                     stream_error = chunk["error"]
                     continue
+
+                record(model, chunk.get("usage"))
 
                 choices = chunk.get("choices", [])
 

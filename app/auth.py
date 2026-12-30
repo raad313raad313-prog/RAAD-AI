@@ -8,7 +8,7 @@ password_hash = PasswordHash.recommended()
 
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "")
 JWT_ALGORITHM = "HS256"
-TOKEN_EXPIRE_HOURS = 24
+TOKEN_EXPIRE_HOURS = 1
 
 
 def hash_password(password: str) -> str:
@@ -19,7 +19,7 @@ def verify_password(password: str, hashed_password: str) -> bool:
     return password_hash.verify(password, hashed_password)
 
 
-def create_access_token(user_id: int) -> str:
+def create_access_token(user_id: int, version: int = 0, sid: str = "") -> str:
     if not JWT_SECRET_KEY:
         raise ValueError("JWT_SECRET_KEY is missing")
 
@@ -29,6 +29,8 @@ def create_access_token(user_id: int) -> str:
 
     payload = {
         "sub": str(user_id),
+        "ver": version,
+        "sid": sid,
         "exp": expire
     }
 
