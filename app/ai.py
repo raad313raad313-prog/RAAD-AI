@@ -378,6 +378,10 @@ async def prepare_ai_messages(messages):
 
 def get_headers():
 
+    from app.providers import free_only
+    if free_only():
+        raise ValueError("Free-only mode requires the local Ollama provider; paid API calls are disabled")
+
     api_key = os.getenv(
         "AI_API_KEY" if CUSTOM_BASE else "OPENROUTER_API_KEY",
         ""
