@@ -41,6 +41,17 @@ def client():
 
 
 def embed(texts):
+    from app.providers import free_only
+    if free_only():
+        base = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434/v1").rstrip("/")
+        origin = base[:-3] if base.endswith("/v1") else base
+        local_model = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
+        out = []
+        for i in range(0, len(texts), 64):
+            r = httpx.post(origin + "/api/embed", json={"model": local_model, "input": texts[i:i + 64]}, timeout=60)
+            r.raise_for_status()
+            out.extend(r.json()["embeddings"])
+        return out
     base = (os.getenv("EMBEDDING_BASE_URL") or "https://openrouter.ai/api/v1").rstrip("/")
     key = os.getenv("EMBEDDING_API_KEY") or os.getenv("OPENROUTER_API_KEY", "")
     out = []
