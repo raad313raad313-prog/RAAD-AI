@@ -25,6 +25,9 @@ def enabled():
 
 
 def model():
+    from app.providers import free_only
+    if free_only():
+        return os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
     return os.getenv("EMBEDDING_MODEL") or "openai/text-embedding-3-small"
 
 
