@@ -2,7 +2,7 @@ name: RAAD AI - Final Testing
 
 on:
   push:
-    branches: [phase10-testing]
+    branches: [main, phase10-testing]
   pull_request:
     branches: [phase10-testing]
   workflow_dispatch:
