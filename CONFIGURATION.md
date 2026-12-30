@@ -13,7 +13,7 @@
 | `JWT_SECRET_KEY` | JWT signing secret | Yes for auth |
 | `CORS_ORIGINS` | Comma-separated exact browser origins | Production |
 
-Never commit `.env`, keys, tokens, or passwords. Keep secrets in Render Environment settings. Rotate any credential that may have been exposed.
+Never commit `.env`, keys, tokens, or passwords. Keep secrets outside the repository. In free-only mode, do not add paid provider keys; see FREE_ONLY_MODE.md.
 
 ## Background jobs
 
