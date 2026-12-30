@@ -119,6 +119,8 @@ def chunk(pages):
 
 
 def embedding_model():
+    if providers.free_only():
+        return vector.model()
     return os.getenv("EMBEDDING_MODEL") or vector.model()
 
 
