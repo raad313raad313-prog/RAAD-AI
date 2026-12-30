@@ -41,7 +41,7 @@ def env(name, default):
 
 
 def config():
-    return {"enabled": env("VOICE_ENABLED", "false").lower() == "true",
+    return {"enabled": env("VOICE_ENABLED", "false").lower() == "true" and os.getenv("RAAD_FREE_ONLY", "true").strip().lower() in ("0", "false", "no", "off"),
             "provider": env("VOICE_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
             "stt_model": env("VOICE_STT_MODEL", "whisper-1"), "tts_model": env("VOICE_TTS_MODEL", "tts-1"),
             "voice": env("VOICE_NAME", "alloy"), "max_session_seconds": int(env("VOICE_MAX_SESSION_SECONDS", "900"))}
