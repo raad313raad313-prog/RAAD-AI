@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAAD AI Security</title>
+<style>:root{color-scheme:dark}body{font-family:"Segoe UI",system-ui,sans-serif;margin:0 auto;max-width:640px;padding:16px;background:#101010;color:#eee}input,button{font:inherit;border-radius:8px;border:1px solid #ffffff26;background:#242424;color:inherit;padding:8px;margin:3px}pre{white-space:pre-wrap;overflow-wrap:anywhere}li{margin:8px 0}a{color:#8bf}</style>
+<a href="/">← RAAD AI</a><h2>Two-step verification</h2><p id="state" role="status"></p>
+<input id="pw" type="password" placeholder="Password" aria-label="Password"><input id="code" placeholder="Code" aria-label="Code">
+<div><button id="setup">1. Set up</button><button id="enable">2. Enable</button><button id="disable">Disable</button></div><pre id="out"></pre>
+<h2>Active sessions</h2><ul id="list"></ul>
+<script src="/auth.js"></script><script>
+const $=i=>document.getElementById(i);
+const api=async(u,method="GET",body)=>{const r=await fetch(u,{method,headers:{Authorization:"Bearer "+localStorage.getItem("raad_token"),"Content-Type":"application/json"},body:body&&JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(typeof d.detail==="string"?d.detail:r.status);return d};
+const load=async()=>{const s=await api("/auth/mfa");$("state").textContent=s.enabled?"On · recovery codes left: "+s.recovery_codes_left:"Off";
+const d=await api("/auth/sessions");$("list").replaceChildren(...d.sessions.map(x=>{const li=document.createElement("li"),b=document.createElement("button");li.textContent=x.device+" · "+x.ip+" · "+new Date(x.last_used*1000).toLocaleString()+" ";b.textContent="Sign out";b.onclick=()=>run(()=>api("/auth/sessions/"+x.id,"DELETE"));li.append(b);return li}))};
+const run=async f=>{try{await f();await load()}catch(e){$("out").textContent=e.message}};
+$("setup").onclick=()=>run(async()=>{const d=await api("/auth/mfa/setup","POST",{password:$("pw").value});$("out").textContent="Add this key to your authenticator app, then enter its code and press Enable:\n"+d.secret});
+$("enable").onclick=()=>run(async()=>{const d=await api("/auth/mfa/enable","POST",{code:$("code").value});$("out").textContent="Save these recovery codes now. They are shown once:\n"+d.recovery_codes.join("\n")});
+$("disable").onclick=()=>run(async()=>{await api("/auth/mfa/disable","POST",{password:$("pw").value,code:$("code").value});$("out").textContent="Disabled"});
+run(async()=>{});
+</script></html>
