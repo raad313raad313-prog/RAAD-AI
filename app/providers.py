@@ -54,8 +54,21 @@ def check_url(url):
         raise HTTPException(400, "Base URL must be a public https address")
 
 
+def free_only():
+    """Fail closed: paid providers are disabled unless explicitly opted out."""
+    return os.getenv("RAAD_FREE_ONLY", "true").strip().lower() not in ("0", "false", "no", "off")
+
+
 def routes(model):
-    """(url, headers, model) attempts. None means: use the environment configuration."""
+    """(url, headers, model) attempts. Free-only mode routes exclusively to local Ollama."""
+    if free_only():
+        base = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434/v1").strip().rstrip("/")
+        local_model = os.getenv("OLLAMA_MODEL", "qwen2.5:7b").strip()
+        if not base.startswith(("http://127.0.0.1", "http://localhost", "http://host.docker.internal")) and not base.startswith("https://"):
+            raise RuntimeError("Ollama URL must be localhost, host.docker.internal, or HTTPS")
+        if not local_model:
+            raise RuntimeError("OLLAMA_MODEL is not configured")
+        return [(base + "/chat/completions", {"Content-Type": "application/json"}, local_model)]
     if m.SessionLocal is None:
         return [None]
     found, seen = [], set()
