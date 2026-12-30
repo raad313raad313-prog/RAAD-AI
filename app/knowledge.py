@@ -125,6 +125,8 @@ def embedding_model():
 def embed(texts):
     """A managed provider when KB_EMBEDDING_PROVIDER_ID is set, else the existing embedding setup."""
     pid = os.getenv("KB_EMBEDDING_PROVIDER_ID")
+    if providers.free_only():
+        return vector.embed(texts)
     if not pid:
         return vector.embed(texts)
     with m.SessionLocal() as db:
