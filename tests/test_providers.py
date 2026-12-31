@@ -28,3 +28,31 @@ def test_key_is_encrypted_hidden_and_fallback_works(monkeypatch):
         assert [x[2] for x in providers.routes("t-main")] == ["t-main", "t-backup"]
         assert c.delete(f"/admin/providers/{pid}", headers=h).status_code == 200
         assert providers.routes("t-main") == [None]
+
+
+def test_free_cloud_route_is_pinned_to_free_models(monkeypatch):
+    monkeypatch.setenv("RAAD_FREE_ONLY", "true")
+    monkeypatch.setenv("RAAD_FREE_CLOUD", "true")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.delenv("RAAD_FREE_CLOUD_MODEL", raising=False)
+    route = providers.routes("ignored-user-model")
+    assert route == [(
+        "https://openrouter.ai/api/v1/chat/completions",
+        {
+            "Authorization": "Bearer test-key",
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://raad-ai-gkin.onrender.com",
+            "X-Title": "RAAD AI (Free)"
+        },
+        "openrouter/free"
+    )]
+
+
+def test_free_cloud_route_rejects_paid_models(monkeypatch):
+    monkeypatch.setenv("RAAD_FREE_ONLY", "true")
+    monkeypatch.setenv("RAAD_FREE_CLOUD", "true")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("RAAD_FREE_CLOUD_MODEL", "openai/gpt-4o")
+    import pytest
+    with pytest.raises(RuntimeError, match="ending in :free"):
+        providers.routes("ignored-user-model")
