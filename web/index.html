@@ -207,6 +207,82 @@ html,body,#app{background:radial-gradient(ellipse at 50% -25%,#263c59 0%,#141b25
 @media(max-width:380px){.suggestions{grid-template-columns:1fr 1fr}.suggestion{min-height:72px}}
 @media(prefers-reduced-motion:reduce){.nav-row,.chat-row,.suggestion,.menu-item,.tool-btn,.icon-btn{transition:none}}
 </style>
+
+<style id="raad-premium-minimal">
+/* RAAD AI — quiet luxury, minimal chat workspace */
+:root{--bg:#111315;--surface:#191c20;--surface2:#202429;--surface3:#292e34;--line:#ffffff12;--text:#f3f4f5;--muted:#9ca3aa;--blue:#a9b8c9}
+html,body,#app{background:var(--bg)!important}
+.sidebar{width:278px;flex-basis:278px;background:#171a1e!important;border-inline-start:1px solid #ffffff0d;box-shadow:none!important;backdrop-filter:none!important}
+.brand{font-size:23px;font-weight:720;letter-spacing:-.9px}.brand span,.auth-brand span{color:#c6b28c!important}
+.side-head{padding:5px 9px 24px}
+.nav-list{gap:5px}.nav-row{height:45px;border-radius:10px;color:#d8dadd;font-size:14px;gap:13px}
+.nav-ico{font-size:18px;opacity:.78}
+.nav-row:hover,.chat-row:hover,.menu-item:hover{background:#ffffff0a!important}
+.nav-row[aria-current="page"],.chat-row.active{background:#ffffff0d!important;border-color:transparent!important}
+.side-label{font-size:11px;letter-spacing:.6px;color:#818991;padding-top:25px}
+.chat-row{min-height:42px;border-radius:9px}.chat-title{font-size:13px;color:#c9cdd1}
+.side-bottom{border-color:#ffffff10;padding-top:13px}.avatar{background:#75644b;color:#fff}
+.main{background:#111315!important}
+.topbar{height:60px;flex-basis:60px;background:transparent!important;backdrop-filter:none!important;padding-inline:clamp(14px,3vw,34px)}
+.top-title{font-size:14px;font-weight:600;color:#dfe2e5}
+.menu-btn,.search-circle{background:transparent!important;border:1px solid #ffffff14!important}
+.icon-btn{width:40px;height:40px;color:#bfc4c9}
+.chat-scroll{padding:24px 20px 30px}
+.welcome{max-width:690px;margin:clamp(75px,17vh,165px) auto 0}
+.welcome h1{font-size:clamp(29px,4vw,42px);font-weight:620;letter-spacing:-1.4px;color:#f5f5f3}
+.welcome p{font-size:14px;color:#969da4;line-height:1.9}
+.suggestions{max-width:660px;gap:10px;margin:32px auto}
+.suggestion{min-height:76px;padding:16px 17px;background:#181b1f!important;border:1px solid #ffffff12!important;border-radius:13px!important;box-shadow:none!important}
+.suggestion:hover{background:#1d2126!important;border-color:#ffffff24!important;transform:translateY(-1px)}
+.suggestion b{font-size:13px;font-weight:600;color:#e7e9eb}.suggestion span{font-size:11px;color:#929aa2}
+.messages{max-width:790px;gap:28px}
+.msg{font-size:15px;line-height:2}
+.msg.user{background:#24282d!important;border:1px solid #ffffff0c!important;color:#f0f1f2;border-radius:18px 18px 5px 18px;padding:11px 16px}
+.msg.ai{color:#e6e8ea}
+.msg-toolbar{opacity:.72}.tool-btn:hover{background:#ffffff0c!important}
+.composer-area{background:linear-gradient(transparent,#111315 30%)!important;padding:12px 18px calc(16px + var(--safe))}
+.composer{max-width:790px;min-height:62px;background:#1c2024!important;border:1px solid #ffffff19!important;border-radius:18px!important;box-shadow:0 10px 35px #0003!important;backdrop-filter:none!important}
+.composer:focus-within{border-color:#a8b4c244!important;box-shadow:0 0 0 3px #ffffff08,0 10px 35px #0003!important}
+#input{color:#f3f4f5;font-size:15px}#input::placeholder{color:#828a92}
+.attach-btn,.voice-btn{color:#aeb5bc}.attach-btn:hover,.voice-btn:hover{background:#ffffff0c!important}
+.send-btn{background:#e8e9e7!important;color:#17191b!important;box-shadow:none!important;font-size:20px}
+.composer-hint{color:#737b83;font-size:10px}
+.drawer-menu,.modal-card{background:#1b1f23!important;border:1px solid #ffffff16!important;border-radius:16px!important;box-shadow:0 22px 65px #0008!important;backdrop-filter:blur(18px)}
+.modal-input,.modal-textarea,.auth-card input{background:#121518!important;border-color:#ffffff18!important}
+.primary-btn,.auth-card button:not(.auth-switch){background:#e5e6e4!important;color:#17191b!important}
+.auth-page{background:#111315!important}.auth-card{background:#191d21!important;border:1px solid #ffffff15!important;border-radius:19px!important;box-shadow:0 20px 60px #0005!important}
+.auth-brand{font-size:30px}
+:root[data-theme="light"] html,:root[data-theme="light"] body,:root[data-theme="light"] #app{background:#f6f6f4!important}
+:root[data-theme="light"] .sidebar{background:#efefec!important;border-color:#0000000e!important}
+:root[data-theme="light"] .main{background:#f6f6f4!important}
+:root[data-theme="light"] .top-title,:root[data-theme="light"] .nav-row{color:#30343a}
+:root[data-theme="light"] .nav-row:hover,:root[data-theme="light"] .chat-row:hover{background:#00000008!important}
+:root[data-theme="light"] .nav-row[aria-current="page"],:root[data-theme="light"] .chat-row.active{background:#0000000b!important}
+:root[data-theme="light"] .suggestion{background:#fff!important;border-color:#00000012!important}
+:root[data-theme="light"] .suggestion b{color:#252a30}
+:root[data-theme="light"] .suggestion span,:root[data-theme="light"] .welcome p{color:#747c83}
+:root[data-theme="light"] .welcome h1{color:#202428}
+:root[data-theme="light"] .msg.ai{color:#252a30}
+:root[data-theme="light"] .msg.user{background:#e9eae7!important;color:#22262a}
+:root[data-theme="light"] .composer-area{background:linear-gradient(transparent,#f6f6f4 30%)!important}
+:root[data-theme="light"] .composer{background:#fff!important;border-color:#00000018!important}
+:root[data-theme="light"] #input{color:#202428}
+:root[data-theme="light"] .send-btn{background:#24282d!important;color:#fff!important}
+:root[data-theme="light"] .drawer-menu,:root[data-theme="light"] .modal-card,:root[data-theme="light"] .auth-card{background:#fff!important;border-color:#00000015!important}
+:root[data-theme="light"] .modal-input,:root[data-theme="light"] .modal-textarea,:root[data-theme="light"] .auth-card input{background:#f7f7f5!important;color:#202428}
+@media(max-width:760px){
+ .sidebar{background:#171a1e!important;width:min(300px,88vw);flex-basis:auto}
+ .welcome{margin-top:clamp(55px,13vh,105px)}
+ .welcome h1{font-size:29px}
+ .suggestions{margin:24px auto;gap:8px}
+ .suggestion{min-height:70px;padding:13px}
+ .composer-area{padding:8px 10px calc(10px + var(--safe))}
+ .composer{min-height:58px;border-radius:17px!important}
+ .chat-scroll{padding:14px 13px 20px}
+}
+@media(prefers-reduced-motion:reduce){.suggestion{transition:none!important}}
+</style>
+
 </head>
 <body>
 <section class="auth-page hidden" id="authPage">
