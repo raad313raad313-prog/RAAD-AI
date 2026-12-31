@@ -60,8 +60,29 @@ def free_only():
 
 
 def routes(model):
-    """(url, headers, model) attempts. Free-only mode routes exclusively to local Ollama."""
+    """Return only explicitly free routes while free-only mode is enabled."""
     if free_only():
+        # Cloud mode is opt-in. Pin requests to OpenRouter's free-only router
+        # or a catalog model whose ID explicitly ends in :free. Never attach
+        # paid tools or add paid fallbacks in this path.
+        if os.getenv("RAAD_FREE_CLOUD", "false").strip().lower() in ("1", "true", "yes", "on"):
+            api_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+            if not api_key:
+                raise RuntimeError("OPENROUTER_API_KEY is required for free cloud AI")
+            cloud_model = os.getenv("RAAD_FREE_CLOUD_MODEL", "openrouter/free").strip()
+            if cloud_model != "openrouter/free" and not cloud_model.endswith(":free"):
+                raise RuntimeError("Free cloud model must be openrouter/free or a model ID ending in :free")
+            return [(
+                "https://openrouter.ai/api/v1/chat/completions",
+                {
+                    "Authorization": "Bearer " + api_key,
+                    "Content-Type": "application/json",
+                    "HTTP-Referer": "https://raad-ai-gkin.onrender.com",
+                    "X-Title": "RAAD AI (Free)"
+                },
+                cloud_model
+            )]
+
         base = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434/v1").strip().rstrip("/")
         local_model = os.getenv("OLLAMA_MODEL", "qwen2.5:7b").strip()
         parts = urlparse(base)
