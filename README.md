@@ -5,7 +5,7 @@ RAAD AI is a Pashto-first, RTL conversational AI web app using FastAPI, SQLAlche
 ## Included capabilities
 - User registration/login with Argon2 password hashing and JWT authorization.
 - Persisted chat sessions, message history, and user memory endpoints.
-- AI chat with streaming and local Ollama inference by default; paid provider calls are blocked in free-only mode.
+- AI chat with streaming; local Ollama by default, with an optional strictly free OpenRouter cloud route (`openrouter/free`). Paid model IDs, paid fallbacks and paid web-tool add-ons are excluded while free-only mode is enabled.
 - News RSS endpoints and Afghanistan relevance prioritization.
 - 12 specialist agents (research, writing, coding, analysis, planning, teaching, translation, critique, creative, business, security, coordination); up to four may be chained in one execution.
 - Project/workspace CRUD, scoped to the authenticated account.
